@@ -3,41 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="VIDA NA TERRA — mundo educacional 3D">
-  <title>VIDA NA TERRA | Mundo 3D</title>
+  <title>VIDA NA TERRA | Simulador Educacional 3D</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
 </head>
 <body>
   <main id="game">
     <canvas id="renderCanvas" aria-label="Mundo 3D VIDA NA TERRA"></canvas>
+
+    <!-- Barra Superior -->
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">🌱</span><div><strong>VIDA NA TERRA</strong><small>Do campo à cidade: construindo uma sociedade</small></div></div>
-      <div class="status"><span class="online-dot"></span> Protótipo local <span id="fps">-- FPS</span></div>
+      <div class="brand">
+        <span class="brand-mark">🌎</span>
+        <div>
+          <strong>VIDA NA TERRA</strong>
+          <small>Não basta ter mais. É preciso viver melhor.</small>
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric vida">
+          <span class="metric-label">❤️ VIDA (QUALIDADE)</span>
+          <div class="bar-bg"><div id="bar-vida" class="bar-fill" style="width: 80%"></div></div>
+          <strong id="val-vida">80 / 100</strong>
+        </div>
+
+        <div class="metric dinheiro">
+          <span class="metric-label">💵 SALDO INICIAL</span>
+          <strong id="val-dinheiro">R$ 1.000,00</strong>
+        </div>
+
+        <div class="metric pontos">
+          <span class="metric-label">📈 PODER ECONÔMICO</span>
+          <strong id="val-pontos">10 pts</strong>
+        </div>
+
+        <div class="metric equilibrio">
+          <span class="metric-label">⚖️ EQUILÍBRIO</span>
+          <strong id="val-equilibrio">18%</strong>
+        </div>
+      </div>
+
+      <div class="status">
+        <span class="online-dot"></span>
+        <span id="fps">-- FPS</span>
+      </div>
     </header>
+
+    <!-- Painel Lateral do Cidadão e Missão -->
     <section class="hud">
-      <div class="hud-card"><span class="hud-label">PERSONAGEM</span><strong>Visitante</strong><small>Explorador da cidade</small></div>
-      <div class="hud-card"><span class="hud-label">MISSÃO INICIAL</span><strong>Conheça seu mundo</strong><small>Explore a praça e os edifícios.</small></div>
+      <div class="hud-card">
+        <span class="hud-label">CIDADÃO(Ã) • SEM HERANÇA</span>
+        <strong id="hud-nome">Novo Habitante</strong>
+        <small id="hud-formacao">Formação: Ensino Básico Concluído</small>
+      </div>
+
+      <div class="hud-card mission-card">
+        <span class="hud-label">OBJETIVO ATUAL</span>
+        <strong id="hud-missao-titulo">Conquistar seu espaço</strong>
+        <small id="hud-missao-desc">Aproxime-se de um prédio e pressione [E] para interagir.</small>
+      </div>
     </section>
-    <aside class="help">
-      <strong>CONTROLES</strong>
-      <span>W A S D — movimentar</span>
-      <span>Mouse — olhar ao redor</span>
-      <span>Shift — correr</span>
-      <span>Esc — liberar mouse</span>
-      <span>Arraste o mouse para capturar novamente</span>
-    </aside>
-    <div id="welcome" class="welcome">
-      <div class="welcome-panel">
-        <div class="welcome-icon">🌎</div>
-        <h1>Bem-vindo ao VIDA NA TERRA</h1>
-        <p>Seu primeiro mundo está pronto. Explore a praça, conheça a escola, o mercado e a prefeitura.</p>
-        <button id="startButton">ENTRAR NO MUNDO</button>
-        <small>Protótipo inicial • Seus dados ainda não são salvos.</small>
+
+    <!-- Prompt de Interação ao se aproximar de um prédio -->
+    <div id="interact-prompt" class="interact-prompt hidden">
+      Pressione <kbd>E</kbd> para entrar em <strong id="interact-target">Local</strong>
+    </div>
+
+    <!-- Modal de Ação / Missão / Estudo / Trabalho -->
+    <div id="action-modal" class="modal hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <span id="modal-tag" class="modal-tag">LOCAL</span>
+          <button id="modal-close" class="btn-close" aria-label="Fechar">✕</button>
+        </div>
+        <h2 id="modal-title">Título do Local</h2>
+        <p id="modal-desc">Descrição do ambiente e oportunidades.</p>
+        <div id="modal-body" class="modal-body"></div>
       </div>
     </div>
+
+    <!-- Controles -->
+    <aside class="help">
+      <strong>CONTROLES</strong>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — Andar • <kbd>Shift</kbd> — Correr</span>
+      <span><kbd>E</kbd> — Interagir com prédios e áreas</span>
+      <span>Mouse (arrastar) — Girar câmera • Scroll — Zoom</span>
+    </aside>
+
+    <!-- Tela de Boas-vindas -->
+    <div id="welcome" class="welcome">
+      <div class="welcome-panel">
+        <div class="welcome-icon">🌱</div>
+        <h1>VIDA NA TERRA</h1>
+        <p>Todos começam iguais: <strong>Ensino Básico concluído</strong>, <strong>R$ 1.000,00</strong> de reserva e nenhuma herança. Trabalhe, estude, cuide da saúde e equilibre sua vida.</p>
+        <input type="text" id="player-name-input" placeholder="Digite seu nome ou matrícula..." maxlength="24">
+        <button id="startButton">INICIAR MINHA HISTÓRIA</button>
+        <small>Simulador Educacional • Recuperação, Reforço e Aprofundamento</small>
+      </div>
+    </div>
+
     <div id="message" class="message" role="status"></div>
   </main>
-  <script src="app.js"></script>
+
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
