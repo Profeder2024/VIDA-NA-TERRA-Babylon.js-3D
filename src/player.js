@@ -7,7 +7,6 @@ function makeMat(scene, name, hex) {
   return mat;
 }
 
-// Avatar humanoide 3D articulado (100% garantido sem depender de downloads externos)
 function createHumanRig(scene, parentRoot, shadowGen) {
   const group = new BABYLON.TransformNode("humanAvatar", scene);
   group.parent = parentRoot;
@@ -101,9 +100,7 @@ export async function createPlayer(scene, canvas, shadowGen) {
   playerRoot.ellipsoid = new BABYLON.Vector3(0.42, 0.95, 0.42);
   playerRoot.checkCollisions = true;
 
-  // Cria o avatar humanoide imediatamente (sem risco de travar a tela)
-  const rig = createHumanRig(scene, playerRoot, shadowGen);
-
+  // 1. Cria a câmera imediatamente (evita o erro "No camera defined")
   const camera = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, 1.18, 7.5, playerRoot.position.clone(), scene);
   camera.attachControl(canvas, true);
   camera.lowerRadiusLimit = 3.0;
@@ -114,30 +111,8 @@ export async function createPlayer(scene, canvas, shadowGen) {
   camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
   scene.activeCamera = camera;
 
-  // Se o loader externo estiver disponível, tenta substituir pelo modelo .glb em segundo plano
-  if (BABYLON.SceneLoader && BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")) {
-    BABYLON.SceneLoader.ImportMeshAsync("", "https://assets.babylonjs.com/meshes/", "HVGirl.glb", scene)
-      .then((result) => {
-        rig.group.dispose(); // Remove o avatar provisório quando o .glb terminar de baixar
-        const meshRoot = result.meshes[0];
-        meshRoot.parent = playerRoot;
-        meshRoot.position.set(0, -0.95, 0);
-        meshRoot.scaling.setAll(0.11);
-        result.meshes.forEach((m) => shadowGen.addShadowCaster(m));
-
-        const anims = { idle: null, walk: null };
-        result.animationGroups.forEach((g) => {
-          g.stop();
-          const n = g.name.toLowerCase();
-          if (n.includes("idle")) anims.idle = g;
-          if (n.includes("walk")) anims.walk = g;
-        });
-        if (anims.idle) anims.idle.start(true, 1.0);
-        rig.glbAnims = anims;
-        rig.currentGlb = anims.idle;
-      })
-      .catch(() => { /* Mantém o avatar humanoide articulado sem erros */ });
-  }
+  // 2. Constrói o avatar humanoide articulado 100% local
+  const rig = createHumanRig(scene, playerRoot, shadowGen);
 
   return { player: playerRoot, camera, rig };
 }
@@ -145,19 +120,12 @@ export async function createPlayer(scene, canvas, shadowGen) {
 export function updatePlayerMovement(playerObj, keys, delta, isModalOpen) {
   const { player, camera, rig } = playerObj;
 
-  const setGlbAnim = (target, speed = 1.0) => {
-    if (!target) return;
-    if (rig.currentGlb === target) {
-      target.speedRatio = speed;
-      return;
-    }
-    if (rig.currentGlb) rig.currentGlb.stop();
-    target.start(true, speed);
-    rig.currentGlb = target;
-  };
-
   if (isModalOpen) {
-    if (rig.glbAnims) setGlbAnim(rig.glbAnims.idle, 1.0);
+    rig.cycle += delta * 2.2;
+    rig.leftArm.rotation.x = Math.sin(rig.cycle) * 0.04;
+    rig.rightArm.rotation.x = -Math.sin(rig.cycle) * 0.04;
+    rig.leftLeg.rotation.x = 0;
+    rig.rightLeg.rotation.x = 0;
     return;
   }
 
@@ -179,31 +147,22 @@ export function updatePlayerMovement(playerObj, keys, delta, isModalOpen) {
     const velocity = move.scale(speed * delta);
     velocity.y = -0.25;
     player.moveWithCollisions(velocity);
+    player.rotation.y = Math.atan2(move.x, move.z);
 
-    if (rig.glbAnims) {
-      player.rotation.y = Math.atan2(move.x, move.z) + Math.PI;
-      setGlbAnim(rig.glbAnims.walk, isRunning ? 1.65 : 1.05);
-    } else if (!rig.group.isDisposed()) {
-      player.rotation.y = Math.atan2(move.x, move.z);
-      rig.cycle += delta * (isRunning ? 14 : 9);
-      const swing = Math.sin(rig.cycle) * (isRunning ? 0.85 : 0.55);
-      rig.leftLeg.rotation.x = swing;
-      rig.rightLeg.rotation.x = -swing;
-      rig.leftArm.rotation.x = -swing * 0.8;
-      rig.rightArm.rotation.x = swing * 0.8;
-      rig.group.position.y = -0.95 + Math.abs(Math.cos(rig.cycle)) * 0.06;
-    }
+    rig.cycle += delta * (isRunning ? 14 : 9);
+    const swing = Math.sin(rig.cycle) * (isRunning ? 0.85 : 0.55);
+    rig.leftLeg.rotation.x = swing;
+    rig.rightLeg.rotation.x = -swing;
+    rig.leftArm.rotation.x = -swing * 0.8;
+    rig.rightArm.rotation.x = swing * 0.8;
+    rig.group.position.y = -0.95 + Math.abs(Math.cos(rig.cycle)) * 0.06;
   } else {
-    if (rig.glbAnims) {
-      setGlbAnim(rig.glbAnims.idle, 1.0);
-    } else if (!rig.group.isDisposed()) {
-      rig.cycle += delta * 2.2;
-      rig.leftLeg.rotation.x *= 0.82;
-      rig.rightLeg.rotation.x *= 0.82;
-      rig.leftArm.rotation.x = Math.sin(rig.cycle) * 0.04;
-      rig.rightArm.rotation.x = -Math.sin(rig.cycle) * 0.04;
-      rig.group.position.y = -0.95;
-    }
+    rig.cycle += delta * 2.2;
+    rig.leftLeg.rotation.x *= 0.82;
+    rig.rightLeg.rotation.x *= 0.82;
+    rig.leftArm.rotation.x = Math.sin(rig.cycle) * 0.04;
+    rig.rightArm.rotation.x = -Math.sin(rig.cycle) * 0.04;
+    rig.group.position.y = -0.95;
   }
 
   player.position.x = BABYLON.Scalar.Clamp(player.position.x, -GAME_CONFIG.worldLimit, GAME_CONFIG.worldLimit);
