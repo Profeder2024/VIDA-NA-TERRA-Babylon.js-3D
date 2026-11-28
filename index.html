@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VIDA NA TERRA — mundo educacional 3D">
+  <title>VIDA NA TERRA | Mundo 3D</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <main id="game">
+    <canvas id="renderCanvas" aria-label="Mundo 3D VIDA NA TERRA"></canvas>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">🌱</span><div><strong>VIDA NA TERRA</strong><small>Do campo à cidade: construindo uma sociedade</small></div></div>
+      <div class="status"><span class="online-dot"></span> Protótipo local <span id="fps">-- FPS</span></div>
+    </header>
+    <section class="hud">
+      <div class="hud-card"><span class="hud-label">PERSONAGEM</span><strong>Visitante</strong><small>Explorador da cidade</small></div>
+      <div class="hud-card"><span class="hud-label">MISSÃO INICIAL</span><strong>Conheça seu mundo</strong><small>Explore a praça e os edifícios.</small></div>
+    </section>
+    <aside class="help">
+      <strong>CONTROLES</strong>
+      <span>W A S D — movimentar</span>
+      <span>Mouse — olhar ao redor</span>
+      <span>Shift — correr</span>
+      <span>Esc — liberar mouse</span>
+      <span>Arraste o mouse para capturar novamente</span>
+    </aside>
+    <div id="welcome" class="welcome">
+      <div class="welcome-panel">
+        <div class="welcome-icon">🌎</div>
+        <h1>Bem-vindo ao VIDA NA TERRA</h1>
+        <p>Seu primeiro mundo está pronto. Explore a praça, conheça a escola, o mercado e a prefeitura.</p>
+        <button id="startButton">ENTRAR NO MUNDO</button>
+        <small>Protótipo inicial • Seus dados ainda não são salvos.</small>
+      </div>
+    </div>
+    <div id="message" class="message" role="status"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
