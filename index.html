@@ -11,7 +11,6 @@
   <main id="game">
     <canvas id="renderCanvas" aria-label="Mundo 3D VIDA NA TERRA"></canvas>
 
-    <!-- Barra Superior -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark">🌎</span>
@@ -29,7 +28,7 @@
         </div>
 
         <div class="metric dinheiro">
-          <span class="metric-label">💵 SALDO INICIAL</span>
+          <span class="metric-label">💵 SALDO</span>
           <strong id="val-dinheiro">R$ 1.000,00</strong>
         </div>
 
@@ -46,11 +45,11 @@
 
       <div class="status">
         <span class="online-dot"></span>
+        <span>Salvo</span>
         <span id="fps">-- FPS</span>
       </div>
     </header>
 
-    <!-- Painel Lateral do Cidadão e Missão -->
     <section class="hud">
       <div class="hud-card">
         <span class="hud-label">CIDADÃO(Ã) • SEM HERANÇA</span>
@@ -60,52 +59,51 @@
 
       <div class="hud-card mission-card">
         <span class="hud-label">OBJETIVO ATUAL</span>
-        <strong id="hud-missao-titulo">Conquistar seu espaço</strong>
-        <small id="hud-missao-desc">Aproxime-se de um prédio e pressione [E] para interagir.</small>
+        <strong>Conquistar seu espaço</strong>
+        <small>Aproxime-se de um prédio e pressione [E] para interagir.</small>
       </div>
     </section>
 
-    <!-- Prompt de Interação ao se aproximar de um prédio -->
     <div id="interact-prompt" class="interact-prompt hidden">
-      Pressione <kbd>E</kbd> para entrar em <strong id="interact-target">Local</strong>
+      Pressione <kbd>E</kbd> para acessar <strong id="interact-target">Local</strong>
     </div>
 
-    <!-- Modal de Ação / Missão / Estudo / Trabalho -->
     <div id="action-modal" class="modal hidden">
       <div class="modal-panel">
         <div class="modal-header">
           <span id="modal-tag" class="modal-tag">LOCAL</span>
           <button id="modal-close" class="btn-close" aria-label="Fechar">✕</button>
         </div>
-        <h2 id="modal-title">Título do Local</h2>
-        <p id="modal-desc">Descrição do ambiente e oportunidades.</p>
+        <h2 id="modal-title">Título</h2>
+        <p id="modal-desc">Descrição</p>
         <div id="modal-body" class="modal-body"></div>
       </div>
     </div>
 
-    <!-- Controles -->
     <aside class="help">
       <strong>CONTROLES</strong>
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — Andar • <kbd>Shift</kbd> — Correr</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>Setas</kbd> — Andar • <kbd>Shift</kbd> — Correr</span>
       <span><kbd>E</kbd> — Interagir com prédios e áreas</span>
       <span>Mouse (arrastar) — Girar câmera • Scroll — Zoom</span>
     </aside>
 
-    <!-- Tela de Boas-vindas -->
     <div id="welcome" class="welcome">
       <div class="welcome-panel">
         <div class="welcome-icon">🌱</div>
         <h1>VIDA NA TERRA</h1>
-        <p>Todos começam iguais: <strong>Ensino Básico concluído</strong>, <strong>R$ 1.000,00</strong> de reserva e nenhuma herança. Trabalhe, estude, cuide da saúde e equilibre sua vida.</p>
-        <input type="text" id="player-name-input" placeholder="Digite seu nome ou matrícula..." maxlength="24">
-        <button id="startButton">INICIAR MINHA HISTÓRIA</button>
-        <small>Simulador Educacional • Recuperação, Reforço e Aprofundamento</small>
+        <p>Todos começam iguais: <strong>Ensino Básico concluído</strong>, <strong>R$ 1.000,00</strong> de reserva e nenhuma herança.</p>
+        <input type="text" id="player-name-input" placeholder="Seu nome e turma (ex: Brenda - 8ºB)" maxlength="36">
+        <button id="startButton">ENTRAR NA SOCIEDADE</button>
+        <div class="welcome-links">
+          <a href="professor.html" target="_blank">🎓 Acesso ao Painel do Professor</a>
+        </div>
       </div>
     </div>
 
     <div id="message" class="message" role="status"></div>
   </main>
 
-  <script type="module" src="src/main.js"></script>
+  <!-- Carrega diretamente o app.js único da raiz (sem depender da pasta src/) -->
+  <script src="app.js"></script>
 </body>
 </html>
