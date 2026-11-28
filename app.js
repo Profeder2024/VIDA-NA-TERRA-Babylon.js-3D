@@ -11,7 +11,7 @@
     msg.textContent = text;
     msg.classList.add("show");
     clearTimeout(msg._timer);
-    msg._timer = setTimeout(() => msg.classList.remove("show"), 4500);
+    msg._timer = setTimeout(() => msg.classList.remove("show"), 4600);
   }
 
   const GAME_CONFIG = {
@@ -33,7 +33,7 @@
     tinta:  { id: "tinta",  key: "7", name: "Pincel / Tinta",  price: 80, color: "#3b82f6", isPaint: true }
   };
 
-  // INVENTÁRIO 2: Móveis e Eletrodomésticos (preços aproximados reais)
+  // INVENTÁRIO 2: Móveis e Eletrodomésticos
   const FURNITURE_CATALOG = {
     cama:      { id: "cama",      key: "1", name: "Cama Box Casal",   price: 650,  color: "#6d28d9", width: 1.5, height: 0.55, depth: 2.0, lifeBonus: 4 },
     sofa:      { id: "sofa",      key: "2", name: "Sofá 3 Lugares",   price: 850,  color: "#0284c7", width: 2.0, height: 0.75, depth: 0.9, lifeBonus: 3 },
@@ -62,7 +62,7 @@
   const BUILDINGS = [
     { id: "escola", name: "ESCOLA MUNICIPAL", tag: "EDUCAÇÃO & FREQUÊNCIA", x: -16, z: -15, width: 11, depth: 8, height: 5.5, color: "#e6b84c", roofColor: "#2b3a42", description: "Sente-se na carteira escolar, responda aos quizzes e complete 10 presenças para conquistar seu Diploma!" },
     { id: "mercado", name: "SUPERMERCADO CENTRAL", tag: "COMÉRCIO & MANTIMENTOS", x: 16, z: -15, width: 11, depth: 8, height: 4.5, color: "#d96b43", roofColor: "#334155", description: "Compre cestas de mantimentos e água para manter sua despensa abastecida." },
-    { id: "restaurante", name: "RESTAURANTE & ÁGUA", tag: "ALIMENTAÇÃO & HIDRATAÇÃO", x: 16, z: 2, width: 9, depth: 7, height: 4.6, color: "#ea580c", roofColor: "#431407", description: "Pague pela sua refeição completa e água mineral pelo menos 1x por dia!" },
+    { id: "restaurante", name: "RESTAURANTE & ÁGUA", tag: "ALIMENTAÇÃO & HIDRATAÇÃO", x: 16, z: 2, width: 9, depth: 7, height: 4.6, color: "#ea580c", roofColor: "#431407", description: "Pague pela sua refeição completa e água mineral pelo menos 1x por dia para não ficar fraco!" },
     { id: "deposito", name: "DEPÓSITO & CONSTRUÇÃO", tag: "MATERIAIS DE OBRA (INV. 1)", x: 34, z: -18, width: 11, depth: 8, height: 4.8, color: "#f59e0b", roofColor: "#1e293b", description: "Compre tijolos, telhas, portas, janelas, cercas de segurança e tintas para sua casa." },
     { id: "moveis", name: "LOJA DE MÓVEIS & LAR", tag: "EMPREGO & MÓVEIS (INV. 2)", x: 34, z: -32, width: 11, depth: 8, height: 5.0, color: "#9333ea", roofColor: "#3b0764", description: "Trabalhe carregando móveis para clientes ou compre cama, sofá, geladeira e TV para o Inventário 2!" },
     { id: "carros", name: "CONCESSIONÁRIA & AUTO", tag: "EMPREGO & VEÍCULOS", x: -34, z: -34, width: 12, depth: 8, height: 5.2, color: "#dc2626", roofColor: "#450a0a", description: "Trabalhe lavando carros (sem diploma) ou no escritório de vendas (com diploma), ou compre seu carro!" },
@@ -72,12 +72,23 @@
     { id: "banco", name: "BANCO & CAIXA 24H", tag: "POUPANÇA, CRÉDITO & CARREIRA", x: 34, z: 18, width: 11, depth: 8, height: 5.8, color: "#0f766e", roofColor: "#134e4a", description: "Guarde dinheiro na Poupança, peça empréstimo ou trabalhe (cargos com e sem diploma)." },
     { id: "escritorio", name: "ESCRITÓRIO ADMINISTRATIVO", tag: "GESTÃO & CONTABILIDADE", x: -34, z: 18, width: 11, depth: 8, height: 5.6, color: "#334155", roofColor: "#0f172a", description: "Trabalhe digitando e carimbando documentos (salário maior para quem tem Diploma!)." },
     { id: "cultura", name: "CENTRO CULTURAL & MÚSICA", tag: "ARTE, VIOLÃO & TEATRO", x: 0, z: 21, width: 11, depth: 7, height: 5.2, color: "#db2777", roofColor: "#831843", description: "Suba ao palco para tocar violão e celebrar a cultura comunitária." },
-    { id: "prefeitura", name: "PREFEITURA & VILA NOVA", tag: "CIDADANIA & URBANISMO", x: -16, z: 16, width: 11, depth: 8, height: 6, color: "#5b8fb9", roofColor: "#1e293b", description: "Organize seu aluguel e acompanhe o desenvolvimento dos lotes grandes do Vila Nova." },
-    { id: "hospital", name: "UNIDADE DE SAÚDE", tag: "SAÚDE & PREVENÇÃO", x: 16, z: 16, width: 11, depth: 8, height: 5, color: "#e2e8f0", roofColor: "#b91c1c", description: "Atendimento público gratuito para prevenção, descanso orientado e saúde." },
+    { id: "prefeitura", name: "PREFEITURA & ASSISTÊNCIA SOCIAL", tag: "CIDADANIA & CESTA BÁSICA", x: -16, z: 16, width: 11, depth: 8, height: 6, color: "#5b8fb9", roofColor: "#1e293b", description: "Organize seu aluguel ou solicite Cesta Básica gratuita caso tenha perdido todo o dinheiro!" },
+    { id: "hospital", name: "UNIDADE DE SAÚDE", tag: "SAÚDE & EMERGÊNCIA", x: 16, z: 16, width: 11, depth: 8, height: 5, color: "#e2e8f0", roofColor: "#b91c1c", description: "Check-up preventivo gratuito. Atendimento de emergência por desmaio custa R$ 120,00." },
     { id: "igreja", name: "IGREJA & AÇÃO SOCIAL", tag: "FÉ, VALORES & CONVIVÊNCIA", x: -34, z: 2, width: 8, depth: 11, height: 6.5, color: "#f8fafc", roofColor: "#7c2d12", description: "Espaço voluntário de espiritualidade, oração, reflexão e solidariedade comunitária." },
-    { id: "esporte", name: "ARENA ESPORTE & LAZER", tag: "ESPORTE & FUTEBOL", x: 34, z: 2, width: 12, depth: 12, height: 0.35, color: "#16a34a", roofColor: "#15803d", description: "Entre em campo para chutar a bola no gol e recuperar sua disposição física!" },
+    { id: "esporte", name: "ARENA ESPORTE & LAZER", tag: "ESPORTE & FUTEBOL", x: 34, z: 2, width: 12, depth: 12, height: 0.12, isFlatArena: true, color: "#16a34a", roofColor: "#15803d", description: "Entre em campo livremente para chutar a bola no gol e recuperar sua disposição física!" },
     { id: "fazenda", name: "FAZENDA & AGRICULTURA", tag: "AGRICULTURA & MANEJO", x: 0, z: -32, width: 10, depth: 7, height: 5.0, color: "#b91c1c", roofColor: "#fefce8", description: "Trabalhe capinando os canteiros ou colha hortaliças frescas." }
   ];
+
+  // Bebedouro Público da Praça Central
+  const FOUNTAIN_DRINKER = {
+    id: "bebedouro-praca",
+    name: "BEBEDOURO PÚBLICO DA PRAÇA",
+    tag: "HIDRATAÇÃO GRATUITA",
+    x: 0,
+    z: -3.2,
+    isWaterFountain: true,
+    description: "Água potável gratuita para toda a população! Beba água sempre que passar pela praça."
+  };
 
   const BENCHES = [
     { id: "banco-1", name: "BANCO DA PRAÇA (NOROESTE)", tag: "LEITURA & RELAXAMENTO", x: -6.2, z: -6.2, sitAngle: Math.PI / 4, isBench: true, description: "Sente-se à sombra da praça para ler um livro e renovar sua mente." },
@@ -86,7 +97,6 @@
     { id: "banco-4", name: "BANCO DA PRAÇA (SUDESTE)", tag: "LEITURA & RELAXAMENTO", x: 6.2, z: 6.2, sitAngle: -(3 * Math.PI) / 4, isBench: true, description: "Sente-se à sombra da praça para ler um livro e renovar sua mente." }
   ];
 
-  // Lotes Grandes 14x14m no Bairro Vila Nova (espaço amplo para casa grande cercada)
   const LOTS = [-45, -27, -9, 9, 27, 45].map((lx, idx) => ({
     id: `lote-${idx}`, index: idx, name: `TERRENO GRANDE VILA NOVA #${idx + 1} (14x14m)`, tag: "LOTE RESIDENCIAL AMPLO",
     x: lx, z: 45, width: 14, depth: 14, isLot: true,
@@ -147,6 +157,7 @@
     paint() { playTone(620, 0.1, "sine", 0); playTone(740, 0.12, "sine", 0.06); },
     success() { playTone(523, 0.12, "sine", 0); playTone(659, 0.12, "sine", 0.1); playTone(784, 0.25, "sine", 0.2); },
     heal() { playTone(440, 0.16, "sine", 0); playTone(554, 0.22, "sine", 0.1); },
+    drinkWater() { playTone(580, 0.1, "sine", 0); playTone(720, 0.14, "sine", 0.09); playTone(880, 0.18, "sine", 0.18); },
     chime() { playTone(523.25, 0.35, "sine", 0); playTone(659.25, 0.35, "sine", 0.18); playTone(783.99, 0.5, "sine", 0.36); },
     guitarStrum() {
       playTone(164.81, 0.45, "triangle", 0.00);
@@ -163,10 +174,11 @@
     pageTurn() { playTone(720, 0.05, "sine", 0); },
     snore() { playTone(190, 0.25, "sine", 0); playTone(165, 0.3, "sine", 0.25); },
     robbery() { playTone(180, 0.2, "sawtooth", 0); playTone(130, 0.35, "sawtooth", 0.15); },
+    ambulance() { playTone(660, 0.22, "sawtooth", 0); playTone(480, 0.25, "sawtooth", 0.22); },
     alert() { playTone(220, 0.18, "sawtooth", 0); }
   };
 
-  const STORAGE_KEY = "vida_na_terra_students_v3";
+  const STORAGE_KEY = "vida_na_terra_students_v4";
   const playerState = {
     name: "Novo Habitante",
     educationLevel: "Estudante (Sem Diploma)",
@@ -178,6 +190,8 @@
     loanDebt: 0,
     ateToday: false,
     drankToday: false,
+    isWeak: false,
+    medicalDebt: 0,
     dayCount: 1,
     life: GAME_CONFIG.initialLife,
     econPoints: GAME_CONFIG.initialEconPoints,
@@ -208,7 +222,7 @@
     } catch (_) {}
   }
 
-  // Painel superior direito: Relógio, Frequência Escolar, Poupança e Lembrete de Comida + Água
+  // Painel superior direito
   const statusStrip = document.createElement("div");
   statusStrip.style.cssText = `
     position: fixed; top: 82px; right: 16px; z-index: 15;
@@ -235,9 +249,12 @@
     const elForm = document.getElementById("hud-formacao");
     if (elForm) elForm.textContent = `Formação: ${playerState.educationLevel}`;
     const elVida = document.getElementById("val-vida");
-    if (elVida) elVida.textContent = `${playerState.life} / 100`;
+    if (elVida) elVida.textContent = `${playerState.life} / 100${playerState.isWeak ? " (FRACO)" : ""}`;
     const barVida = document.getElementById("bar-vida");
-    if (barVida) barVida.style.width = `${playerState.life}%`;
+    if (barVida) {
+      barVida.style.width = `${playerState.life}%`;
+      barVida.style.background = playerState.life < 30 ? "#ef4444" : "";
+    }
     const elDin = document.getElementById("val-dinheiro");
     if (elDin) elDin.textContent = playerState.money.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const elPts = document.getElementById("val-pontos");
@@ -263,19 +280,32 @@
     const mealEl = document.getElementById("hud-meal-reminder");
     if (mealEl) {
       const ok = playerState.ateToday && playerState.drankToday;
-      mealEl.style.color = ok ? "#4ade80" : "#fbbf24";
+      mealEl.style.color = ok ? "#4ade80" : (playerState.isWeak ? "#f87171" : "#fbbf24");
       mealEl.textContent = ok
         ? "🍽️ Comida & Água hoje: OK ✅"
-        : `🍽️ Comida: ${playerState.ateToday ? "OK" : "Falta"} | 💧 Água: ${playerState.drankToday ? "OK" : "Falta"}`;
+        : `🍽️ Comida: ${playerState.ateToday ? "OK" : "Falta"} | 💧 Água: ${playerState.drankToday ? "OK" : "Falta"}${playerState.isWeak ? " ⚠️ FRACO!" : ""}`;
     }
     saveLocal();
   }
+
+  let triggerFaintCallback = null;
 
   function modifyStats({ money = 0, life = 0, econPoints = 0 }) {
     playerState.money = Math.max(0, Math.round((playerState.money + money) * 100) / 100);
     playerState.life = Math.max(0, Math.min(100, playerState.life + life));
     playerState.econPoints = Math.max(0, playerState.econPoints + econPoints);
+
+    if (playerState.life > 30 && playerState.ateToday && playerState.drankToday) {
+      playerState.isWeak = false;
+    } else if (playerState.life < 30) {
+      playerState.isWeak = true;
+    }
+
     updateHUD();
+
+    if (playerState.life <= 0 && typeof triggerFaintCallback === "function") {
+      triggerFaintCallback();
+    }
   }
 
   let onGameStartCallback = null;
@@ -296,7 +326,7 @@
       if (welcomeScreen) welcomeScreen.classList.add("hidden");
       updateHUD();
       if (typeof onGameStartCallback === "function") onGameStartCallback();
-      notify(`Bem-vindo(a), ${playerState.name}! Frequente a Escola (10 aulas) para conquistar seu Diploma e ganhar salários maiores!`);
+      notify(`Bem-vindo(a), ${playerState.name}! Use o Bebedouro da Praça (água grátis) e o Restaurante diariamente para não ficar fraco!`);
     });
   }
 
@@ -361,6 +391,16 @@
   const water = BABYLON.MeshBuilder.CreateCylinder("water", { diameter: 3.8, height: 0.7 }, scene);
   water.position.y = 0.35; water.material = makeMat("waterMat", "#38bdf8", "#ffffff");
 
+  // BEBEDOURO PÚBLICO NA PRAÇA (x = 0, z = -3.2)
+  const drinkerGroup = new BABYLON.TransformNode("publicDrinker", scene);
+  drinkerGroup.position.set(FOUNTAIN_DRINKER.x, 0, FOUNTAIN_DRINKER.z);
+  const drinkerCol = BABYLON.MeshBuilder.CreateCylinder("drinkerCol", { height: 1.05, diameter: 0.36 }, scene);
+  drinkerCol.parent = drinkerGroup; drinkerCol.position.y = 0.52; drinkerCol.material = makeMat("drinkerSteel", "#cbd5e1", "#ffffff");
+  const drinkerBasin = BABYLON.MeshBuilder.CreateCylinder("drinkerBasin", { height: 0.14, diameter: 0.56 }, scene);
+  drinkerBasin.parent = drinkerGroup; drinkerBasin.position.y = 1.06; drinkerBasin.material = makeMat("drinkerBasinMat", "#0284c7", "#ffffff");
+  const drinkerJet = BABYLON.MeshBuilder.CreateCylinder("drinkerJet", { height: 0.22, diameter: 0.06 }, scene);
+  drinkerJet.parent = drinkerGroup; drinkerJet.position.set(0, 1.18, 0.06); drinkerJet.rotation.x = 0.35; drinkerJet.material = makeMat("jetMat", "#7dd3fc", "#ffffff");
+
   const roadMat = makeMat("roadMat", "#334155");
   const roadNS = BABYLON.MeshBuilder.CreateBox("roadNS", { width: 7.5, height: 0.06, depth: 140 }, scene);
   roadNS.position.y = 0.03; roadNS.material = roadMat; roadNS.receiveShadows = true;
@@ -403,7 +443,10 @@
     const base = BABYLON.MeshBuilder.CreateBox(b.id, { width: b.width, depth: b.depth, height: b.height }, scene);
     base.position.set(b.x, b.height / 2, b.z);
     base.material = makeMat(`${b.id}-mat`, b.color);
-    base.checkCollisions = true;
+    // Arena esportiva é plana para caminhar livremente sem ficar preso!
+    if (!b.isFlatArena) {
+      base.checkCollisions = true;
+    }
     base.receiveShadows = true;
     shadowGen.addShadowCaster(base);
 
@@ -434,7 +477,7 @@
     }
   });
 
-  // Carteira Escolar 3D na frente da Escola (x = -16, z = -9.6)
+  // Carteira Escolar 3D
   const schoolDeskGroup = new BABYLON.TransformNode("schoolDesk", scene);
   schoolDeskGroup.position.set(-16, 0, -9.6);
   const sChairSeat = BABYLON.MeshBuilder.CreateBox("sChairSeat", { width: 0.65, height: 0.1, depth: 0.65 }, scene);
@@ -446,7 +489,7 @@
   const sTableLeg = BABYLON.MeshBuilder.CreateBox("sTableLeg", { width: 0.85, height: 0.74, depth: 0.12 }, scene);
   sTableLeg.parent = schoolDeskGroup; sTableLeg.position.set(0, 0.37, -0.2); sTableLeg.material = makeMat("sLeg", "#334155");
 
-  // Carro em Exposição / Lavagem na Concessionária (x = -34, z = -27.8)
+  // Carro em Exposição na Concessionária
   const dealerCar = new BABYLON.TransformNode("dealerCar", scene);
   dealerCar.position.set(-34, 0, -27.8);
   const dCarBody = BABYLON.MeshBuilder.CreateBox("dCarBody", { width: 2.0, height: 0.72, depth: 3.6 }, scene);
@@ -454,7 +497,7 @@
   const dCarCabin = BABYLON.MeshBuilder.CreateBox("dCarCabin", { width: 1.75, height: 0.62, depth: 1.9 }, scene);
   dCarCabin.parent = dealerCar; dCarCabin.position.set(0, 1.3, -0.15); dCarCabin.material = makeMat("dCabMat", "#93c5fd");
 
-  // Carro Próprio do Jogador (aparece no seu lote quando comprado!)
+  // Carro Próprio do Jogador
   const ownedCarNode = new BABYLON.TransformNode("ownedCarNode", scene);
   const oCarBody = BABYLON.MeshBuilder.CreateBox("oCarBody", { width: 2.0, height: 0.72, depth: 3.6 }, scene);
   oCarBody.parent = ownedCarNode; oCarBody.position.y = 0.68; oCarBody.material = makeMat("oCarMat", "#dc2626", "#ffffff");
@@ -462,7 +505,7 @@
   oCarCabin.parent = ownedCarNode; oCarCabin.position.set(0, 1.3, -0.15); oCarCabin.material = makeMat("oCabMat", "#fecaca");
   ownedCarNode.setEnabled(false);
 
-  // Pilha de Caixas de Móveis na Loja de Móveis (x = 34, z = -26.5)
+  // Sofá de demonstração na Loja de Móveis
   const storeSofaDemo = BABYLON.MeshBuilder.CreateBox("storeSofaDemo", { width: 2.0, height: 0.75, depth: 0.9 }, scene);
   storeSofaDemo.position.set(34, 0.38, -26.5); storeSofaDemo.material = makeMat("sofaDemoMat", "#0284c7"); storeSofaDemo.checkCollisions = true;
 
@@ -472,7 +515,7 @@
   const restLeg = BABYLON.MeshBuilder.CreateCylinder("restLeg", { height: 0.78, diameter: 0.14 }, scene);
   restLeg.position.set(10.3, 0.39, 2); restLeg.material = makeMat("restLegMat", "#451a03");
 
-  // Caixa Eletrônico 3D na frente do Banco
+  // Caixa Eletrônico 3D
   const atmBody = BABYLON.MeshBuilder.CreateBox("atmMachine", { width: 1.3, height: 2.1, depth: 0.8 }, scene);
   atmBody.position.set(34, 1.05, 13.5); atmBody.material = makeMat("atmMat", "#1e293b"); atmBody.checkCollisions = true;
   const atmScreen = BABYLON.MeshBuilder.CreateBox("atmScreen", { width: 0.9, height: 0.65, depth: 0.08 }, scene);
@@ -482,7 +525,7 @@
   atmScreenMat.emissiveColor = new BABYLON.Color3(0.1, 0.6, 0.35);
   atmScreen.material = atmScreenMat;
 
-  // Mesa de Escritório com Computador e Carimbo
+  // Mesa de Escritório
   const officeDesk = BABYLON.MeshBuilder.CreateBox("officeDesk", { width: 2.6, height: 0.82, depth: 1.2 }, scene);
   officeDesk.position.set(-34, 0.41, 12.6); officeDesk.material = makeMat("deskMat", "#78350f"); officeDesk.checkCollisions = true;
   const monitorStand = BABYLON.MeshBuilder.CreateBox("monStand", { width: 0.95, height: 0.62, depth: 0.12 }, scene);
@@ -532,7 +575,7 @@
     if (idx === 0) targetWheel = tire;
   });
 
-  // Arena Esportiva
+  // Arena Esportiva (Traves no fundo em z = -3.2, Bola em z = 3.0)
   const goalPostMat = makeMat("goalMat", "#ffffff");
   const leftPost = BABYLON.MeshBuilder.CreateCylinder("goalLeft", { height: 2.2, diameter: 0.14 }, scene);
   leftPost.position.set(32.2, 1.1, -3.2); leftPost.material = goalPostMat;
@@ -542,7 +585,7 @@
   crossBar.rotation.z = Math.PI / 2; crossBar.position.set(34, 2.2, -3.2); crossBar.material = goalPostMat;
 
   const soccerBall = BABYLON.MeshBuilder.CreateSphere("soccerBall", { diameter: 0.48, segments: 12 }, scene);
-  soccerBall.position.set(34, 0.42, 3.0);
+  soccerBall.position.set(34, 0.36, 3.0);
   soccerBall.material = makeMat("ballMat", "#ffffff", "#ffffff");
 
   // Depósito, Esteira da Fábrica e Canteiros
@@ -573,7 +616,7 @@
     }
   });
 
-  // Lotes Grandes 14x14m no Vila Nova
+  // Lotes Grandes 14x14m
   const lotMat = makeMat("lotMat", "#65a30d");
   const lotOwnedMat = makeMat("lotOwnedMat", "#a3e635");
   const lotMeshes = {};
@@ -592,12 +635,10 @@
     board.material = bMat;
   });
 
-  // =========================================================================
-  // SISTEMA DUPLO DE INVENTÁRIO: [B] CONSTRUÇÃO (INV. 1) + [M] MÓVEIS (INV. 2)
-  // =========================================================================
+  // Sistema Duplo de Inventário
   const placedMeshesMap = new Map();
   const placedFurnitureMap = new Map();
-  let activeEditorMode = null; // null | "build" | "furniture"
+  let activeEditorMode = null;
 
   const BUILD_KEYS = ["tijolo", "telha", "porta", "janela", "cerca", "grama", "tinta"];
   const FURNITURE_KEYS = ["cama", "sofa", "mesa", "geladeira", "fogao", "tv"];
@@ -865,7 +906,7 @@
     arm.parent = p; arm.position.y = -0.36; arm.material = skin;
   });
 
-  // Ferramentas e Objetos Carregados pelo Avatar
+  // Ferramentas e Objetos Carregados
   const hoeHandle = BABYLON.MeshBuilder.CreateCylinder("hoeHandle", { height: 1.55, diameter: 0.075 }, scene);
   hoeHandle.parent = rightArm; hoeHandle.position.set(0, -0.52, 0.35); hoeHandle.rotation.x = Math.PI / 2.2;
   hoeHandle.material = makeMat("woodTool", "#92400e"); hoeHandle.isVisible = false;
@@ -882,19 +923,29 @@
   stampTool.parent = rightArm; stampTool.position.set(0, -0.56, 0.12);
   stampTool.material = makeMat("stampMat", "#dc2626"); stampTool.isVisible = false;
 
-  // Caixa de Móvel Carregada nos Braços (Loja de Móveis)
+  // Caixa de Móvel Carregada nos Braços
   const carriedFurnitureBox = BABYLON.MeshBuilder.CreateBox("carriedFurnBox", { width: 0.65, height: 0.52, depth: 0.55 }, scene);
   carriedFurnitureBox.parent = avatarGroup;
   carriedFurnitureBox.position.set(0, 1.15, 0.48);
   carriedFurnitureBox.material = makeMat("carryBoxMat", "#b45309");
   carriedFurnitureBox.isVisible = false;
 
-  // Esponja de Lavar Carro (Concessionária)
+  // Cesta Básica Erguida Acima da Cabeça (Assistência Social da Prefeitura)
+  const foodBasketGroup = new BABYLON.TransformNode("foodBasketGroup", scene);
+  foodBasketGroup.parent = avatarGroup;
+  foodBasketGroup.position.set(0, 2.15, 0.05);
+  const basketCrate = BABYLON.MeshBuilder.CreateBox("basketCrate", { width: 0.68, height: 0.34, depth: 0.48 }, scene);
+  basketCrate.parent = foodBasketGroup; basketCrate.material = makeMat("basketMat", "#d97706");
+  const basketItem1 = BABYLON.MeshBuilder.CreateBox("basketItem1", { width: 0.22, height: 0.24, depth: 0.2 }, scene);
+  basketItem1.parent = foodBasketGroup; basketItem1.position.set(-0.14, 0.18, 0); basketItem1.material = makeMat("riceMat", "#f8fafc");
+  const basketItem2 = BABYLON.MeshBuilder.CreateCylinder("basketItem2", { height: 0.26, diameter: 0.16 }, scene);
+  basketItem2.parent = foodBasketGroup; basketItem2.position.set(0.15, 0.18, 0); basketItem2.material = makeMat("waterBotMat", "#38bdf8");
+  foodBasketGroup.setEnabled(false);
+
+  // Esponja de Lavar Carro
   const washSponge = BABYLON.MeshBuilder.CreateBox("washSponge", { width: 0.24, height: 0.14, depth: 0.32 }, scene);
-  washSponge.parent = rightArm;
-  washSponge.position.set(0, -0.54, 0.15);
-  washSponge.material = makeMat("spongeMat", "#facc15");
-  washSponge.isVisible = false;
+  washSponge.parent = rightArm; washSponge.position.set(0, -0.54, 0.15);
+  washSponge.material = makeMat("spongeMat", "#facc15"); washSponge.isVisible = false;
 
   // Violão 3D
   const guitarGroup = new BABYLON.TransformNode("guitarGroup", scene);
@@ -910,7 +961,7 @@
   function setGuitarVisible(v) { guitarGroup.setEnabled(v); }
   setGuitarVisible(false);
 
-  // Livro / Caderno Escolar 3D
+  // Livro / Caderno 3D
   const bookCover = BABYLON.MeshBuilder.CreateBox("bookCover", { width: 0.44, height: 0.04, depth: 0.32 }, scene);
   bookCover.parent = avatarGroup; bookCover.position.set(0, 0.92, 0.42); bookCover.rotation.x = 0.45;
   bookCover.material = makeMat("bookCoverMat", "#2563eb"); bookCover.isVisible = false;
@@ -961,7 +1012,54 @@
     if (canvas) canvas.focus();
   };
 
-  // Ciclo Dia / Noite + Juros + Lembrete de Comida & Água
+  // =========================================================================
+  // DESMAIO POR FOME / SEDE / EXAUSTÃO -> UNIDADE DE SAÚDE (ATENDIMENTO PAGO)
+  // =========================================================================
+  let activeJob = null;
+
+  function resetAvatarPose() {
+    setHoeVisible(false); wrenchTool.isVisible = false; setBookVisible(false);
+    stampTool.isVisible = false; setGuitarVisible(false);
+    carriedFurnitureBox.isVisible = false; washSponge.isVisible = false;
+    foodBasketGroup.setEnabled(false);
+    avatarGroup.rotation.x = 0; avatarGroup.rotation.y = 0; avatarGroup.rotation.z = 0;
+    avatarGroup.position.set(0, -0.95, 0);
+    rightArm.rotation.x = 0; rightArm.rotation.z = 0; leftArm.rotation.x = 0; leftArm.rotation.z = 0;
+    rightLeg.rotation.x = 0; leftLeg.rotation.x = 0; head.rotation.x = 0; head.rotation.y = 0;
+    if (targetWheel) targetWheel.position.y = 0.42;
+  }
+
+  triggerFaintCallback = () => {
+    if (activeJob && activeJob.type === "faint_hospital") return;
+    document.getElementById("action-modal").classList.add("hidden");
+    resetAvatarPose();
+    sfx.ambulance();
+    notify("🚑 VOCÊ DESMAIOU DE FRAQUEZA! Levado(a) às pressas para a Unidade de Saúde...");
+
+    activeJob = {
+      type: "faint_hospital",
+      elapsed: 0,
+      duration: 4.2,
+      tickTimer: 0,
+      onComplete: () => {
+        player.position.set(16, 1.0, 10.5);
+        const emergencyFee = 120;
+        if (playerState.money >= emergencyFee) {
+          playerState.money = Math.round((playerState.money - emergencyFee) * 100) / 100;
+          notify("🏥 Atendimento de emergência concluído! Taxa hospitalar de R$ 120,00 paga. Vá comer e beber água!");
+        } else {
+          const paid = playerState.money;
+          playerState.money = 0;
+          notify(`🏥 Atendimento de emergência realizado (cobrado R$ ${paid.toFixed(2)} disponíveis). Se ficou sem dinheiro, peça Cesta Básica na Prefeitura!`);
+        }
+        playerState.life = 35;
+        playerState.isWeak = true;
+        updateHUD();
+      }
+    };
+  };
+
+  // Ciclo Dia / Noite + Fraqueza por Falta de Comida e Água
   let simHour = 8.0;
   let lastCheckedHour = 8;
   let mealReminderShownToday = false;
@@ -970,8 +1068,9 @@
     playerState.dayCount = (playerState.dayCount || 1) + 1;
 
     if (!playerState.ateToday || !playerState.drankToday) {
-      modifyStats({ life: -8 });
-      notify("⚠️ Você virou o dia sem comer ou beber água! Perdeu -8 VIDA. Passe no Restaurante diariamente!");
+      playerState.isWeak = true;
+      notify("🥵 Você virou o dia sem comer ou beber água! Ficou FRACO(A) (-18 VIDA) e está andando se arrastando!");
+      modifyStats({ life: -18 });
     }
     playerState.ateToday = false;
     playerState.drankToday = false;
@@ -996,10 +1095,16 @@
     const curIntHour = Math.floor(simHour);
     if (curIntHour !== lastCheckedHour) {
       lastCheckedHour = curIntHour;
-      if (curIntHour === 13 && (!playerState.ateToday || !playerState.drankToday) && !mealReminderShownToday) {
+      if (curIntHour === 14 && (!playerState.ateToday || !playerState.drankToday) && !mealReminderShownToday) {
         mealReminderShownToday = true;
         sfx.alert();
-        notify("🍽️ LEMBRETE DIÁRIO: Já passou do meio-dia! Vá ao Restaurante pagar pela sua refeição e água!");
+        notify("🍽️💧 ALERTA DE SAÚDE: Beba água no Bebedouro da Praça e coma no Restaurante para não ficar fraco!");
+      }
+      if (curIntHour === 19 && (!playerState.ateToday || !playerState.drankToday)) {
+        playerState.isWeak = true;
+        modifyStats({ life: -8 });
+        sfx.alert();
+        notify("😵 Fome e sede! Você está fraco e andando se arrastando (-8 VIDA).");
       }
       if (curIntHour === 20) {
         sfx.alert();
@@ -1045,23 +1150,10 @@
     }
   }
 
-  // Sistema de Ações Animadas
-  let activeJob = null;
-  function resetAvatarPose() {
-    setHoeVisible(false); wrenchTool.isVisible = false; setBookVisible(false);
-    stampTool.isVisible = false; setGuitarVisible(false);
-    carriedFurnitureBox.isVisible = false; washSponge.isVisible = false;
-    avatarGroup.rotation.x = 0; avatarGroup.rotation.y = 0; avatarGroup.rotation.z = 0;
-    avatarGroup.position.set(0, -0.95, 0);
-    rightArm.rotation.x = 0; rightArm.rotation.z = 0; leftArm.rotation.x = 0; leftArm.rotation.z = 0;
-    rightLeg.rotation.x = 0; leftLeg.rotation.x = 0; head.rotation.x = 0; head.rotation.y = 0;
-    if (targetWheel) targetWheel.position.y = 0.42;
-  }
-
   function startAnimatedActivity({ type, targetPos, faceAngle, duration = 4.0, requiresEnergy = false, startMsg, onComplete }) {
-    if (requiresEnergy && playerState.life < 15) {
+    if (requiresEnergy && (playerState.life < 20 || playerState.isWeak)) {
       sfx.alert();
-      return notify("⚠️ Sua VIDA está baixa! Durma no Hotel, leia na praça ou vá ao Restaurante antes de trabalhar.");
+      return notify("⚠️ Você está FRACO(A) demais para trabalhar! Beba água na praça, coma no Restaurante ou descanse antes.");
     }
     document.getElementById("action-modal").classList.add("hidden");
     player.position.set(targetPos.x, 1.0, targetPos.z);
@@ -1070,12 +1162,13 @@
     wrenchTool.isVisible = (type === "factory" || type === "mechanic");
     stampTool.isVisible = (type === "office" || type === "bank_office" || type === "car_office");
     carriedFurnitureBox.isVisible = (type === "carry_furniture");
+    foodBasketGroup.setEnabled(type === "food_basket");
     washSponge.isVisible = (type === "wash_car");
     setBookVisible(type === "read" || type === "study_desk");
     setGuitarVisible(type === "guitar");
     if (type === "factory") productBox.position.x = -35.8;
     if (type === "farm") weedsMeshes.forEach((w) => { w.isVisible = true; });
-    if (type === "soccer") soccerBall.position.set(34, 0.42, 3.0);
+    if (type === "soccer") soccerBall.position.set(34, 0.36, 3.0);
     activeJob = { type, elapsed: 0, duration, tickTimer: 0, onComplete };
     notify(startMsg);
   }
@@ -1098,7 +1191,91 @@
     body.innerHTML = "";
 
     // =====================================================================
-    // ESCOLA MUNICIPAL: Sentar na Carteira + Frequência (10 aulas) + 2 Níveis
+    // BEBEDOURO PÚBLICO DA PRAÇA: Água gratuita a qualquer hora!
+    // =====================================================================
+    if (target.isWaterFountain) {
+      addActionBtn(body, "Beber Água Potável no Bebedouro da Praça", "Hidratação pública gratuita! Mata a sede do dia e restaura forças", "GRATUITO | Água OK | +6 VIDA", () => {
+        startAnimatedActivity({
+          type: "drink_fountain", targetPos: { x: 0, z: -2.4 }, faceAngle: Math.PI, duration: 2.4,
+          startMsg: "💧 Bebendo água fresca no bebedouro da praça...",
+          onComplete: () => {
+            playerState.drankToday = true;
+            if (playerState.ateToday && playerState.life >= 25) playerState.isWeak = false;
+            modifyStats({ life: 6 });
+            sfx.drinkWater();
+            notify("💧 Hidratação concluída gratuitamente! (+6 VIDA).");
+          }
+        });
+      });
+      modal.classList.remove("hidden");
+      return;
+    }
+
+    // =====================================================================
+    // PREFEITURA & ASSISTÊNCIA SOCIAL: Aluguel + Cesta Básica (se perdeu tudo)
+    // =====================================================================
+    if (target.id === "prefeitura") {
+      const totalFunds = playerState.money + playerState.savings;
+      const isBroke = totalFunds < 50;
+
+      addActionBtn(
+        body,
+        "Solicitar Cesta Básica de Emergência (Assistência Social)",
+        isBroke
+          ? "Disponível pois você ficou sem recursos! O avatar ergue a cesta básica e recupera forças"
+          : `🔒 Exclusivo para cidadãos sem recursos (seu saldo total atual é R$ ${totalFunds.toFixed(2)})`,
+        isBroke ? "GRATUITO | Comida & Água OK | +28 VIDA" : "APENAS SEM RECURSOS",
+        () => {
+          if (!isBroke) {
+            sfx.alert();
+            return notify("🏛️ A Cesta Básica da Prefeitura é destinada apenas a quem perdeu todo o dinheiro por descuido ou roubo!");
+          }
+          startAnimatedActivity({
+            type: "food_basket", targetPos: { x: -16, z: 10.6 }, faceAngle: Math.PI, duration: 3.6,
+            startMsg: "📦 Recebendo Cesta Básica da Assistência Social da Prefeitura...",
+            onComplete: () => {
+              playerState.ateToday = true;
+              playerState.drankToday = true;
+              playerState.isWeak = false;
+              modifyStats({ life: 28 });
+              sfx.success();
+              notify("🙌 Cesta Básica recebida! Alimentação e hidratação garantidas (+28 VIDA).");
+            }
+          });
+        }
+      );
+
+      addActionBtn(body, "Pagar Aluguel Mensal", "Mantém moradia regularizada na cidade", "-R$ 400 | +20 pts | +8 VIDA", () => {
+        if (playerState.hasRentPaid) return notify("✅ Aluguel já pago!");
+        if (playerState.money < 400) { sfx.alert(); return notify("⚠️ Saldo insuficiente."); }
+        playerState.hasRentPaid = true; modifyStats({ money: -400, econPoints: 20, life: 8 }); sfx.coin(); notify("🏠 Aluguel pago!");
+      });
+
+      modal.classList.remove("hidden");
+      return;
+    }
+
+    // =====================================================================
+    // UNIDADE DE SAÚDE: Check-up Normal Gratuito vs Atendimento Pago
+    // =====================================================================
+    if (target.id === "hospital") {
+      addActionBtn(body, "Check-up Preventivo Normal (SUS)", "Consulta preventiva gratuita para acompanhar sua saúde", "GRATUITO | +12 VIDA", () => {
+        modifyStats({ life: 12 }); sfx.heal(); notify("🩺 Check-up preventivo realizado! +12 VIDA.");
+        modal.classList.add("hidden");
+      });
+      addActionBtn(body, "Tratamento Médico Completo (Recupera Fraqueza)", "Soro, vitaminas e consulta clínica particular", "-R$ 90 | Cura Fraqueza | +30 VIDA", () => {
+        if (playerState.money < 90) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 90,00)."); }
+        playerState.isWeak = false;
+        modifyStats({ money: -90, life: 30 }); sfx.heal();
+        notify("💉 Tratamento médico concluído! Você recuperou suas forças (+30 VIDA).");
+        modal.classList.add("hidden");
+      });
+      modal.classList.remove("hidden");
+      return;
+    }
+
+    // =====================================================================
+    // ESCOLA MUNICIPAL: Carteira Escolar + Frequência (10 aulas) + 2 Quizzes
     // =====================================================================
     if (target.id === "escola") {
       const freqInfo = document.createElement("div");
@@ -1182,19 +1359,13 @@
       return;
     }
 
-    // =====================================================================
-    // LOJA DE MÓVEIS & LAR: Emprego carregando móvel + Compra para Inventário 2
-    // =====================================================================
+    // Loja de Móveis
     if (target.id === "moveis") {
       addActionBtn(body, "Trabalhar Carregando Móveis para Entrega", "O avatar carrega caixas de móveis nos braços até o caminhão", "+R$ 175 | +28 pts | -12 VIDA", () => {
         startAnimatedActivity({
           type: "carry_furniture", targetPos: { x: 34, z: -25.2 }, faceAngle: Math.PI, duration: 4.2, requiresEnergy: true,
           startMsg: "📦 Carregando móveis na Loja de Móveis...",
-          onComplete: () => {
-            modifyStats({ money: 175, econPoints: 28, life: -12 });
-            sfx.coin();
-            notify("🛋️ Entregas de móveis concluídas! +R$ 175,00 e +28 pts.");
-          }
+          onComplete: () => { modifyStats({ money: 175, econPoints: 28, life: -12 }); sfx.coin(); notify("🛋️ Entregas concluídas! +R$ 175,00 e +28 pts."); }
         });
       });
 
@@ -1205,29 +1376,21 @@
           modifyStats({ money: -item.price });
           if (!playerState.furnitureInventory) playerState.furnitureInventory = {};
           playerState.furnitureInventory[item.id] = owned + 1;
-          sfx.coin();
-          openInteractionModal(target);
-          notify(`🛋️ ${item.name} adicionado ao Inventário 2! Aperte [M] no seu lote para colocar.`);
+          sfx.coin(); openInteractionModal(target);
+          notify(`🛋️ ${item.name} adicionado ao Inventário 2!`);
         });
       });
-
       modal.classList.remove("hidden");
       return;
     }
 
-    // =====================================================================
-    // CONCESSIONÁRIA & AUTO: Lavar Carro (Sem Diploma) vs Escritório (Com Diploma) + Comprar Carro
-    // =====================================================================
+    // Concessionária
     if (target.id === "carros") {
       addActionBtn(body, "Trabalhar Lavando Carros (Sem Diploma)", "Lava e encera os veículos no pátio da concessionária", "+R$ 150 | +22 pts | -12 VIDA", () => {
         startAnimatedActivity({
           type: "wash_car", targetPos: { x: -32.4, z: -27.8 }, faceAngle: -Math.PI / 2, duration: 4.0, requiresEnergy: true,
           startMsg: "🧽 Lavando e encerando carro na Concessionária...",
-          onComplete: () => {
-            modifyStats({ money: 150, econPoints: 22, life: -12 });
-            sfx.coin();
-            notify("✨ Carro limpo e brilhando! +R$ 150,00 e +22 pts.");
-          }
+          onComplete: () => { modifyStats({ money: 150, econPoints: 22, life: -12 }); sfx.coin(); notify("✨ Carro limpo! +R$ 150,00 e +22 pts."); }
         });
       });
 
@@ -1237,55 +1400,41 @@
         playerState.hasDiploma ? "Atendimento consultivo e contratos de veículos" : "🔒 Exige Diploma (10 presenças na Escola + 2º Quiz)",
         playerState.hasDiploma ? "+R$ 350 | +55 pts | -8 VIDA" : "REQUER DIPLOMA",
         () => {
-          if (!playerState.hasDiploma) {
-            sfx.alert();
-            return notify("🎓 Este cargo exige Diploma! Complete 10 presenças na Escola e passe no 2º Quiz.");
-          }
+          if (!playerState.hasDiploma) { sfx.alert(); return notify("🎓 Este cargo exige Diploma!"); }
           startAnimatedActivity({
             type: "car_office", targetPos: { x: -34, z: -26.2 }, faceAngle: 0, duration: 4.0, requiresEnergy: true,
-            startMsg: "💼 Fechando vendas de veículos no escritório da Concessionária...",
-            onComplete: () => {
-              modifyStats({ money: 350, econPoints: 55, life: -8 });
-              sfx.coin();
-              notify("🚘 Venda concluída com sucesso! Salário qualificado: +R$ 350,00!");
-            }
+            startMsg: "💼 Fechando vendas de veículos no escritório...",
+            onComplete: () => { modifyStats({ money: 350, econPoints: 55, life: -8 }); sfx.coin(); notify("🚘 Venda concluída: +R$ 350,00!"); }
           });
         }
       );
 
       if (!playerState.hasCar) {
         addActionBtn(body, "Comprar Carro Próprio (Estaciona no seu Terreno)", "Conquista pessoal estacionada na frente do seu lote Vila Nova", "-R$ 3.500 | +120 pts", () => {
-          if (!playerState.ownedLotId) { sfx.alert(); return notify("⚠️ Compre primeiro um terreno no Vila Nova para estacionar seu carro!"); }
-          if (playerState.money < 3500) { sfx.alert(); return notify("⚠️ Você precisa de R$ 3.500,00 para comprar o carro."); }
+          if (!playerState.ownedLotId) { sfx.alert(); return notify("⚠️ Compre primeiro um terreno no Vila Nova!"); }
+          if (playerState.money < 3500) { sfx.alert(); return notify("⚠️ Você precisa de R$ 3.500,00."); }
           playerState.hasCar = true;
           modifyStats({ money: -3500, econPoints: 120, life: 10 });
           const lot = getOwnedLot();
-          if (lot) {
-            ownedCarNode.setEnabled(true);
-            ownedCarNode.position.set(lot.x + 5.2, 0, lot.z - 8.5);
-          }
-          sfx.success();
-          notify("🚗 PARABÉNS! Seu carro próprio está estacionado na frente do seu terreno!");
+          if (lot) { ownedCarNode.setEnabled(true); ownedCarNode.position.set(lot.x + 5.2, 0, lot.z - 8.5); }
+          sfx.success(); notify("🚗 PARABÉNS! Seu carro próprio está estacionado na frente do seu terreno!");
           modal.classList.add("hidden");
         });
       }
-
       modal.classList.remove("hidden");
       return;
     }
 
-    // =====================================================================
-    // BANCO & CAIXA 24H: Poupança, Empréstimo + 2 Empregos (Sem/Com Diploma)
-    // =====================================================================
+    // Banco
     if (target.id === "banco") {
       const maxLoan = Math.round(GAME_CONFIG.initialMoney * 0.1);
       addActionBtn(body, "Depositar na Poupança (Protege contra Ladrão Noturno)", "Rende +3% de juros a cada amanhecer e fica seguro", "Depositar R$ 200", () => {
         const amt = Math.min(200, playerState.money);
-        if (amt <= 0) { sfx.alert(); return notify("⚠️ Você não tem dinheiro na carteira para depositar."); }
+        if (amt <= 0) { sfx.alert(); return notify("⚠️ Sem dinheiro na carteira para depositar."); }
         modifyStats({ money: -amt, econPoints: 8 });
         playerState.savings = Math.round((playerState.savings + amt) * 100) / 100;
         sfx.coin(); updateHUD(); openInteractionModal(target);
-        notify(`🏦 R$ ${amt.toFixed(2)} guardados na Poupança com segurança!`);
+        notify(`🏦 R$ ${amt.toFixed(2)} guardados na Poupança!`);
       });
 
       addActionBtn(body, "Sacar da Poupança no Caixa Eletrônico", `Saldo atual na Poupança: R$ ${playerState.savings.toFixed(2)}`, "Sacar R$ 200", () => {
@@ -1299,23 +1448,20 @@
 
       if (playerState.loanDebt <= 0) {
         addActionBtn(body, `Solicitar Empréstimo (10% do Capital Inicial = R$ ${maxLoan},00)`, "Crédito rápido com juros de 2% ao dia até quitar", `+R$ ${maxLoan},00`, () => {
-          playerState.loanDebt = maxLoan;
-          modifyStats({ money: maxLoan });
+          playerState.loanDebt = maxLoan; modifyStats({ money: maxLoan });
           sfx.coin(); updateHUD(); openInteractionModal(target);
           notify(`💳 Empréstimo de R$ ${maxLoan},00 aprovado!`);
         });
       } else {
         addActionBtn(body, "Quitar Empréstimo Bancário", `Dívida atual com juros: R$ ${playerState.loanDebt.toFixed(2)}`, `-R$ ${playerState.loanDebt.toFixed(2)}`, () => {
           if (playerState.money < playerState.loanDebt) { sfx.alert(); return notify("⚠️ Saldo insuficiente na carteira."); }
-          const paid = playerState.loanDebt;
-          playerState.loanDebt = 0;
+          const paid = playerState.loanDebt; playerState.loanDebt = 0;
           modifyStats({ money: -paid, econPoints: 15 });
           sfx.success(); updateHUD(); openInteractionModal(target);
-          notify("✅ Empréstimo quitado com sucesso! +15 pts.");
+          notify("✅ Empréstimo quitado!");
         });
       }
 
-      // Duas alternativas de trabalho no Banco (Sem Diploma vs Com Diploma)
       addActionBtn(body, "Trabalhar como Auxiliar de Atendimento (Sem Diploma)", "Organiza filas e formulários básicos no banco", "+R$ 150 | +22 pts | -10 VIDA", () => {
         startAnimatedActivity({
           type: "bank_office", targetPos: { x: 34, z: 12.2 }, faceAngle: 0, duration: 4.0, requiresEnergy: true,
@@ -1330,7 +1476,7 @@
         playerState.hasDiploma ? "Análise de crédito e investimentos com alta remuneração" : "🔒 Exige Diploma (10 presenças na Escola + 2º Quiz)",
         playerState.hasDiploma ? "+R$ 340 | +55 pts | -8 VIDA" : "REQUER DIPLOMA",
         () => {
-          if (!playerState.hasDiploma) { sfx.alert(); return notify("🎓 Cargo exclusivo para quem tem Diploma (10 aulas na Escola + 2º Quiz)!"); }
+          if (!playerState.hasDiploma) { sfx.alert(); return notify("🎓 Cargo exclusivo para quem tem Diploma!"); }
           startAnimatedActivity({
             type: "bank_office", targetPos: { x: 34, z: 12.2 }, faceAngle: 0, duration: 4.0, requiresEnergy: true,
             startMsg: "📈 Analisando carteiras financeiras no Banco...",
@@ -1343,9 +1489,7 @@
       return;
     }
 
-    // =====================================================================
-    // ESCRITÓRIO ADMINISTRATIVO: Sem Diploma vs Com Diploma
-    // =====================================================================
+    // Escritório
     if (target.id === "escritorio") {
       addActionBtn(body, "Auxiliar de Arquivo e Carimbo (Sem Diploma)", "Carimba protocolos e organiza pastas físicas", "+R$ 160 | +25 pts | -10 VIDA", () => {
         startAnimatedActivity({
@@ -1361,11 +1505,11 @@
         playerState.hasDiploma ? "Digita balanços contábeis e assina contratos oficiais" : "🔒 Exige Diploma (10 presenças na Escola + 2º Quiz)",
         playerState.hasDiploma ? "+R$ 360 | +60 pts | -8 VIDA" : "REQUER DIPLOMA",
         () => {
-          if (!playerState.hasDiploma) { sfx.alert(); return notify("🎓 Cargo exclusivo para quem conquistou o Diploma na Escola!"); }
+          if (!playerState.hasDiploma) { sfx.alert(); return notify("🎓 Cargo exclusivo para quem conquistou o Diploma!"); }
           startAnimatedActivity({
             type: "office", targetPos: { x: -34, z: 11.5 }, faceAngle: 0, duration: 4.0, requiresEnergy: true,
             startMsg: "⌨️ Digitando balanços e carimbando contratos no Escritório...",
-            onComplete: () => { modifyStats({ money: 360, econPoints: 60, life: -8 }); sfx.coin(); notify("💼 Salário de Gestor recebido: +R$ 360,00 e +60 pts!"); }
+            onComplete: () => { modifyStats({ money: 360, econPoints: 60, life: -8 }); sfx.coin(); notify("💼 Salário de Gestor recebido: +R$ 360,00!"); }
           });
         }
       );
@@ -1376,11 +1520,11 @@
 
     // Restaurante & Água
     if (target.id === "restaurante") {
-      addActionBtn(body, "Prato Feito Completo + Garrafa de Água Mineral", "Cumpre a alimentação e hidratação obrigatória do dia!", "-R$ 45 | +20 VIDA | Comida & Água OK", () => {
+      addActionBtn(body, "Prato Feito Completo + Garrafa de Água Mineral", "Cumpre a alimentação e hidratação do dia e cura a fraqueza!", "-R$ 45 | +22 VIDA | Comida & Água OK", () => {
         if (playerState.money < 45) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 45,00)."); }
-        playerState.ateToday = true; playerState.drankToday = true;
-        modifyStats({ money: -45, life: 20 }); sfx.heal();
-        notify("🍽️💧 Refeição e água pagas! (+20 VIDA).");
+        playerState.ateToday = true; playerState.drankToday = true; playerState.isWeak = false;
+        modifyStats({ money: -45, life: 22 }); sfx.heal();
+        notify("🍽️💧 Refeição e água pagas! Suas forças foram restauradas (+22 VIDA).");
         modal.classList.add("hidden");
       });
       addActionBtn(body, "Comprar Garrafa de Água Mineral Gelada", "Mantém sua hidratação em dia durante o expediente", "-R$ 10 | +6 VIDA | Água OK", () => {
@@ -1443,7 +1587,6 @@
       return;
     }
 
-    // Terrenos Grandes 14x14m Vila Nova
     if (target.isLot) {
       const isThisLotOwned = playerState.ownedLotId === target.id;
       const ownsAnotherLot = playerState.ownedLotId && !isThisLotOwned;
@@ -1500,7 +1643,12 @@
         startAnimatedActivity({
           type: "soccer", targetPos: { x: 34, z: 4.8 }, faceAngle: Math.PI, duration: 3.6,
           startMsg: "⚽ Preparando o chute para o gol...",
-          onComplete: () => { modifyStats({ life: 20 }); sfx.success(); notify("🥅 GOLAÇO! +20 VIDA!"); }
+          onComplete: () => {
+            player.position.set(26.5, 1.0, 4.8);
+            modifyStats({ life: 20 });
+            sfx.success();
+            notify("🥅 GOLAÇO! +20 VIDA!");
+          }
         });
       });
       modal.classList.remove("hidden");
@@ -1554,23 +1702,14 @@
       });
       addActionBtn(body, "Colher Hortaliças e Frutas Frescas", "Lanche natural direto da horta", "Gratuito | +12 VIDA", () => {
         playerState.ateToday = true;
+        if (playerState.drankToday && playerState.life >= 25) playerState.isWeak = false;
         modifyStats({ life: 12 }); sfx.heal(); notify("🥬 Hortaliças colhidas! +12 VIDA.");
       });
     } else if (target.id === "mercado") {
-      addActionBtn(body, "Comprar Cesta de Mantimentos e Água", "Abastece sua alimentação e hidratação do dia", "-R$ 65 | +16 VIDA | Comida & Água OK", () => {
+      addActionBtn(body, "Comprar Cesta de Mantimentos e Água", "Abastece sua alimentação e hidratação do dia", "-R$ 65 | +18 VIDA | Comida & Água OK", () => {
         if (playerState.money < 65) { sfx.alert(); return notify("⚠️ Saldo insuficiente."); }
-        playerState.ateToday = true; playerState.drankToday = true;
-        modifyStats({ money: -65, life: 16 }); sfx.heal(); notify("🛒 Mantimentos e água garantidos! +16 VIDA.");
-      });
-    } else if (target.id === "prefeitura") {
-      addActionBtn(body, "Pagar Aluguel Mensal", "Mantém moradia regularizada", "-R$ 400 | +20 pts | +8 VIDA", () => {
-        if (playerState.hasRentPaid) return notify("✅ Aluguel já pago!");
-        if (playerState.money < 400) { sfx.alert(); return notify("⚠️ Saldo insuficiente."); }
-        playerState.hasRentPaid = true; modifyStats({ money: -400, econPoints: 20, life: 8 }); sfx.coin(); notify("🏠 Aluguel pago!");
-      });
-    } else if (target.id === "hospital") {
-      addActionBtn(body, "Check-up Preventivo (SUS)", "Atendimento público gratuito", "Gratuito | +12 VIDA", () => {
-        modifyStats({ life: 12 }); sfx.heal(); notify("🩺 +12 VIDA!");
+        playerState.ateToday = true; playerState.drankToday = true; playerState.isWeak = false;
+        modifyStats({ money: -65, life: 18 }); sfx.heal(); notify("🛒 Mantimentos e água garantidos! +18 VIDA.");
       });
     }
 
@@ -1624,7 +1763,7 @@
   if (closeBtn) closeBtn.onclick = () => document.getElementById("action-modal").classList.add("hidden");
 
   updateHUD();
-  const ALL_INTERACTABLES = [...BENCHES, ...BUILDINGS, ...LOTS];
+  const ALL_INTERACTABLES = [FOUNTAIN_DRINKER, ...BENCHES, ...BUILDINGS, ...LOTS];
 
   engine.runRenderLoop(() => {
     const delta = Math.min(engine.getDeltaTime() / 1000, 0.05);
@@ -1649,7 +1788,7 @@
           modifyStats({ money: -stolen, life: -5 });
           robberyCooldown = 14;
           sfx.robbery();
-          notify(`🦹 ASSALTO NOTURNO! O ladrão levou R$ ${stolen.toFixed(2)} da sua carteira! (Sua Poupança no Banco está intacta).`);
+          notify(`🦹 ASSALTO NOTURNO! O ladrão levou R$ ${stolen.toFixed(2)} da sua carteira! (Peça Cesta Básica na Prefeitura se ficou sem recursos).`);
         }
       }
     }
@@ -1660,15 +1799,27 @@
       walkCycle += delta * 12;
       const p = activeJob.elapsed / activeJob.duration;
 
-      if (activeJob.type === "study_desk") {
-        // Sentado na carteira escolar estudando
+      if (activeJob.type === "faint_hospital") {
+        // Desmaiado no chão sendo levado ao posto de saúde
+        avatarGroup.position.set(0, -0.78, 0);
+        avatarGroup.rotation.x = Math.PI / 2;
+        if (activeJob.tickTimer >= 1.2) { activeJob.tickTimer = 0; sfx.ambulance(); }
+      } else if (activeJob.type === "food_basket") {
+        // Erguendo a Cesta Básica acima da cabeça!
+        leftArm.rotation.x = -2.85; rightArm.rotation.x = -2.85;
+        leftArm.rotation.z = -0.15; rightArm.rotation.z = 0.15;
+        avatarGroup.position.y = -0.95 + Math.abs(Math.sin(walkCycle * 0.4)) * 0.05;
+      } else if (activeJob.type === "drink_fountain") {
+        // Inclinado bebendo água no bebedouro da praça
+        avatarGroup.rotation.x = 0.35;
+        rightArm.rotation.x = -0.95; leftArm.rotation.x = -0.95;
+      } else if (activeJob.type === "study_desk") {
         avatarGroup.position.set(0, -1.28, 0.05);
         leftLeg.rotation.x = -Math.PI / 2.2; rightLeg.rotation.x = -Math.PI / 2.2;
         leftArm.rotation.x = -0.9; rightArm.rotation.x = -0.9 + Math.sin(walkCycle * 1.5) * 0.12;
         head.rotation.x = 0.25;
         if (activeJob.tickTimer >= 1.0) { activeJob.tickTimer = 0; sfx.pageTurn(); }
       } else if (activeJob.type === "carry_furniture") {
-        // Carregando caixa de móvel com os dois braços levantados
         leftArm.rotation.x = -1.35; rightArm.rotation.x = -1.35;
         leftArm.rotation.z = -0.15; rightArm.rotation.z = 0.15;
         player.position.z = -25.2 + Math.sin(p * Math.PI * 2) * 1.2;
@@ -1676,7 +1827,6 @@
         rightLeg.rotation.x = -Math.sin(walkCycle * 1.2) * 0.5;
         if (activeJob.tickTimer >= 0.8) { activeJob.tickTimer = 0; sfx.workTick(); }
       } else if (activeJob.type === "wash_car") {
-        // Lavando o carro na Concessionária
         rightArm.rotation.x = -1.25 + Math.sin(walkCycle * 2.2) * 0.45;
         rightArm.rotation.z = 0.2 + Math.cos(walkCycle * 2.2) * 0.3;
         leftArm.rotation.x = -0.4;
@@ -1732,7 +1882,7 @@
         } else {
           const ballP = Math.min(1, (p - 0.42) / 0.45);
           soccerBall.position.z = 3.0 - ballP * 6.4;
-          soccerBall.position.y = 0.42 + Math.sin(ballP * Math.PI) * 1.1;
+          soccerBall.position.y = 0.36 + Math.sin(ballP * Math.PI) * 1.1;
           rightLeg.rotation.x = 0; leftLeg.rotation.x = 0;
           leftArm.rotation.x = -2.6; rightArm.rotation.x = -2.6;
           avatarGroup.position.y = -0.95 + Math.abs(Math.sin(walkCycle)) * 0.14;
@@ -1775,40 +1925,56 @@
       if (keys["d"] || keys["arrowright"]) move.addInPlace(right);
       if (keys["a"] || keys["arrowleft"]) move.subtractInPlace(right);
 
+      const weakState = playerState.isWeak || playerState.life < 30;
+
       if (move.lengthSquared() > 0) {
         move.normalize();
-        const running = Boolean(keys["shift"]);
-        const speed = running ? 11 : 6;
+        const running = Boolean(keys["shift"]) && !weakState;
+        // Se estiver fraco por falta de comida/água, anda devagar se arrastando!
+        const speed = weakState ? 2.4 : (running ? 11 : 6);
         const vel = move.scale(speed * delta);
         vel.y = 0;
         player.moveWithCollisions(vel);
         player.position.y = 1.0;
         player.rotation.y = Math.atan2(move.x, move.z);
 
-        walkCycle += delta * (running ? 14 : 9);
-        const swing = Math.sin(walkCycle) * (running ? 0.85 : 0.55);
-        leftLeg.rotation.x = swing; rightLeg.rotation.x = -swing;
-        leftArm.rotation.x = -swing * 0.8; rightArm.rotation.x = swing * 0.8;
-        avatarGroup.position.y = -0.95 + Math.abs(Math.cos(walkCycle)) * 0.06;
+        if (weakState) {
+          // Animação andando se arrastando e curvado de fraqueza
+          walkCycle += delta * 4.5;
+          avatarGroup.rotation.x = 0.28;
+          avatarGroup.rotation.z = Math.sin(walkCycle) * 0.12;
+          leftLeg.rotation.x = Math.sin(walkCycle) * 0.25;
+          rightLeg.rotation.x = -Math.sin(walkCycle) * 0.22;
+          leftArm.rotation.x = 0.22; rightArm.rotation.x = 0.22;
+          avatarGroup.position.y = -1.03;
+        } else {
+          avatarGroup.rotation.x = 0; avatarGroup.rotation.z = 0;
+          walkCycle += delta * (running ? 14 : 9);
+          const swing = Math.sin(walkCycle) * (running ? 0.85 : 0.55);
+          leftLeg.rotation.x = swing; rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.8; rightArm.rotation.x = swing * 0.8;
+          avatarGroup.position.y = -0.95 + Math.abs(Math.cos(walkCycle)) * 0.06;
+        }
       } else {
         walkCycle += delta * 2.2;
+        avatarGroup.rotation.x = weakState ? 0.24 : 0;
+        avatarGroup.rotation.z = 0;
         leftLeg.rotation.x *= 0.82; rightLeg.rotation.x *= 0.82;
         leftArm.rotation.x = Math.sin(walkCycle) * 0.04; rightArm.rotation.x = -Math.sin(walkCycle) * 0.04;
-        avatarGroup.position.y = -0.95;
+        avatarGroup.position.y = weakState ? -1.02 : -0.95;
       }
 
       const distFountain = Math.hypot(player.position.x, player.position.z);
-      if (distFountain < 2.65) {
+      if (distFountain < 2.55) {
         const angle = Math.atan2(player.position.z, player.position.x);
-        player.position.x = Math.cos(angle) * 2.65;
-        player.position.z = Math.sin(angle) * 2.65;
+        player.position.x = Math.cos(angle) * 2.55;
+        player.position.z = Math.sin(angle) * 2.55;
       }
 
       player.position.x = BABYLON.Scalar.Clamp(player.position.x, -GAME_CONFIG.worldLimit, GAME_CONFIG.worldLimit);
       player.position.z = BABYLON.Scalar.Clamp(player.position.z, -GAME_CONFIG.worldLimit, GAME_CONFIG.worldLimit);
       camera.target = BABYLON.Vector3.Lerp(camera.target, player.position.add(new BABYLON.Vector3(0, 0.9, 0)), 0.18);
 
-      // Ghost preview para Construção (Inv 1) ou Móveis (Inv 2)
       if (activeEditorMode === "build") {
         const cell = getTargetBuildCell();
         const toolKey = BUILD_KEYS[selectedToolIndex];
@@ -1838,7 +2004,7 @@
       let found = null;
       for (const item of ALL_INTERACTABLES) {
         const dist = BABYLON.Vector2.Distance(new BABYLON.Vector2(player.position.x, player.position.z), new BABYLON.Vector2(item.x, item.z));
-        const radius = item.isBench ? 2.1 : (item.isLot ? 7.8 : Math.max(item.width, item.depth) * 0.72 + 2.5);
+        const radius = item.isWaterFountain ? 1.8 : (item.isBench ? 2.1 : (item.isLot ? 7.8 : Math.max(item.width, item.depth) * 0.72 + 2.5));
         if (dist <= radius) { found = item; break; }
       }
       nearbyTarget = found;
