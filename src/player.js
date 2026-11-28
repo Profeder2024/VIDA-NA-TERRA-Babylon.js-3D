@@ -19,14 +19,12 @@ function createHumanRig(scene, parentRoot, shadowGen) {
   const shoes = makeMat(scene, "shoeMat", "#f8fafc");
   const eyes = makeMat(scene, "eyeMat", "#0f172a");
 
-  // Tronco
   const torso = BABYLON.MeshBuilder.CreateBox("torso", { width: 0.56, height: 0.68, depth: 0.3 }, scene);
   torso.parent = group;
   torso.position.y = 1.12;
   torso.material = shirt;
   shadowGen.addShadowCaster(torso);
 
-  // Cabeça e Cabelo
   const head = BABYLON.MeshBuilder.CreateSphere("head", { diameter: 0.44, segments: 14 }, scene);
   head.parent = group;
   head.position.y = 1.72;
@@ -45,7 +43,6 @@ function createHumanRig(scene, parentRoot, shadowGen) {
     eye.material = eyes;
   });
 
-  // Braços
   const leftArm = new BABYLON.TransformNode("leftArm", scene);
   leftArm.parent = group;
   leftArm.position.set(-0.37, 1.4, 0);
@@ -67,7 +64,6 @@ function createHumanRig(scene, parentRoot, shadowGen) {
     shadowGen.addShadowCaster(arm);
   });
 
-  // Pernas e Sapatos
   const leftLeg = new BABYLON.TransformNode("leftLeg", scene);
   leftLeg.parent = group;
   leftLeg.position.set(-0.15, 0.78, 0);
@@ -93,14 +89,13 @@ function createHumanRig(scene, parentRoot, shadowGen) {
   return { group, leftArm, rightArm, leftLeg, rightLeg, cycle: 0 };
 }
 
-export async function createPlayer(scene, canvas, shadowGen) {
-  const playerRoot = BABYLON.MeshBuilder.CreateBox("playerRoot", { width: 0.8, height: 1.9, depth: 0.8 }, scene);
+export function createPlayer(scene, canvas, shadowGen) {
+  const playerRoot = BABYLON.MeshBuilder.CreateBox("playerRoot", { width: 0.7, height: 1.8, depth: 0.7 }, scene);
   playerRoot.position.set(0, 1.0, 11);
   playerRoot.isVisible = false;
-  playerRoot.ellipsoid = new BABYLON.Vector3(0.42, 0.95, 0.42);
-  playerRoot.checkCollisions = true;
+  playerRoot.ellipsoid = new BABYLON.Vector3(0.38, 0.9, 0.38);
+  playerRoot.checkCollisions = false; // Evita travar no próprio elipsoide
 
-  // 1. Cria a câmera imediatamente (evita o erro "No camera defined")
   const camera = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, 1.18, 7.5, playerRoot.position.clone(), scene);
   camera.attachControl(canvas, true);
   camera.lowerRadiusLimit = 3.0;
@@ -111,21 +106,31 @@ export async function createPlayer(scene, canvas, shadowGen) {
   camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
   scene.activeCamera = camera;
 
-  // 2. Constrói o avatar humanoide articulado 100% local
   const rig = createHumanRig(scene, playerRoot, shadowGen);
 
   return { player: playerRoot, camera, rig };
 }
 
-export function updatePlayerMovement(playerObj, keys, delta, isModalOpen) {
-  const { player, camera, rig } = playerObj;
+// Compatível tanto com (playerObj, keys, delta, isModalOpen) quanto (player, camera, keys, delta, isModalOpen)
+export function updatePlayerMovement(arg1, arg2, arg3, arg4, arg5) {
+  const isObjSignature = arg1 && arg1.player && arg1.camera;
+  const player = isObjSignature ? arg1.player : arg1;
+  const camera = isObjSignature ? arg1.camera : arg2;
+  const rig = isObjSignature ? arg1.rig : null;
+  const keys = isObjSignature ? arg2 : arg3;
+  const delta = isObjSignature ? arg3 : arg4;
+  const isModalOpen = isObjSignature ? arg4 : arg5;
+
+  if (!player || !camera || !keys) return;
 
   if (isModalOpen) {
-    rig.cycle += delta * 2.2;
-    rig.leftArm.rotation.x = Math.sin(rig.cycle) * 0.04;
-    rig.rightArm.rotation.x = -Math.sin(rig.cycle) * 0.04;
-    rig.leftLeg.rotation.x = 0;
-    rig.rightLeg.rotation.x = 0;
+    if (rig) {
+      rig.cycle += delta * 2.2;
+      rig.leftArm.rotation.x = Math.sin(rig.cycle) * 0.04;
+      rig.rightArm.rotation.x = -Math.sin(rig.cycle) * 0.04;
+      rig.leftLeg.rotation.x = 0;
+      rig.rightLeg.rotation.x = 0;
+    }
     return;
   }
 
@@ -145,18 +150,22 @@ export function updatePlayerMovement(playerObj, keys, delta, isModalOpen) {
     const isRunning = Boolean(keys["shift"]);
     const speed = isRunning ? 10.5 : 5.8;
     const velocity = move.scale(speed * delta);
-    velocity.y = -0.25;
+    velocity.y = 0; // Mantém o avatar nivelado no chão sem afundar
+
     player.moveWithCollisions(velocity);
+    player.position.y = 1.0; // Garante altura exata dos pés no solo
     player.rotation.y = Math.atan2(move.x, move.z);
 
-    rig.cycle += delta * (isRunning ? 14 : 9);
-    const swing = Math.sin(rig.cycle) * (isRunning ? 0.85 : 0.55);
-    rig.leftLeg.rotation.x = swing;
-    rig.rightLeg.rotation.x = -swing;
-    rig.leftArm.rotation.x = -swing * 0.8;
-    rig.rightArm.rotation.x = swing * 0.8;
-    rig.group.position.y = -0.95 + Math.abs(Math.cos(rig.cycle)) * 0.06;
-  } else {
+    if (rig) {
+      rig.cycle += delta * (isRunning ? 14 : 9);
+      const swing = Math.sin(rig.cycle) * (isRunning ? 0.85 : 0.55);
+      rig.leftLeg.rotation.x = swing;
+      rig.rightLeg.rotation.x = -swing;
+      rig.leftArm.rotation.x = -swing * 0.8;
+      rig.rightArm.rotation.x = swing * 0.8;
+      rig.group.position.y = -0.95 + Math.abs(Math.cos(rig.cycle)) * 0.06;
+    }
+  } else if (rig) {
     rig.cycle += delta * 2.2;
     rig.leftLeg.rotation.x *= 0.82;
     rig.rightLeg.rotation.x *= 0.82;
