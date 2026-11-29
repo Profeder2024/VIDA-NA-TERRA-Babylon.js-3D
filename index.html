@@ -5,108 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VIDA NA TERRA | Simulador Educacional 3D</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="app.js"></script>
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
 </head>
 <body>
   <main id="game">
     <canvas id="renderCanvas" aria-label="Mundo 3D VIDA NA TERRA"></canvas>
 
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">🌎</span>
-        <div>
-          <strong>VIDA NA TERRA</strong>
-          <small>Não basta ter mais. É preciso viver melhor.</small>
-        </div>
+    <!-- HUD Superior (Indicadores do Aluno) -->
+    <header id="hud" class="hud">
+      <div class="hud-profile">
+        <strong id="hud-nome">Novo Habitante</strong>
+        <span id="hud-formacao">Formação: Estudante (Sem Diploma)</span>
       </div>
 
-      <div class="metrics-bar">
-        <div class="metric vida">
-          <span class="metric-label">❤️ VIDA (QUALIDADE)</span>
-          <div class="bar-bg"><div id="bar-vida" class="bar-fill" style="width: 80%"></div></div>
+      <div class="hud-stats">
+        <div class="stat-card">
+          <span class="stat-label">❤️ VIDA</span>
           <strong id="val-vida">80 / 100</strong>
+          <div class="progress-bar"><div id="bar-vida" style="width: 80%"></div></div>
         </div>
 
-        <div class="metric dinheiro">
-          <span class="metric-label">💵 SALDO</span>
+        <div class="stat-card">
+          <span class="stat-label">💵 DINHEIRO</span>
           <strong id="val-dinheiro">R$ 1.000,00</strong>
         </div>
 
-        <div class="metric pontos">
-          <span class="metric-label">📈 PODER ECONÔMICO</span>
+        <div class="stat-card">
+          <span class="stat-label">📊 ECONOMIA</span>
           <strong id="val-pontos">10 pts</strong>
         </div>
 
-        <div class="metric equilibrio">
-          <span class="metric-label">⚖️ EQUILÍBRIO</span>
+        <div class="stat-card">
+          <span class="stat-label">⚖️ EQUILÍBRIO</span>
           <strong id="val-equilibrio">18%</strong>
         </div>
-      </div>
 
-      <div class="status">
-        <span class="online-dot"></span>
-        <span>Salvo</span>
-        <span id="fps">-- FPS</span>
+        <div class="stat-card fps-card">
+          <span class="stat-label">🖥️ DESEMPENHO</span>
+          <strong id="fps">60 FPS</strong>
+        </div>
       </div>
     </header>
 
-    <section class="hud">
-      <div class="hud-card">
-        <span class="hud-label">CIDADÃO(Ã) • SEM HERANÇA</span>
-        <strong id="hud-nome">Novo Habitante</strong>
-        <small id="hud-formacao">Formação: Ensino Básico Concluído</small>
-      </div>
-
-      <div class="hud-card mission-card">
-        <span class="hud-label">OBJETIVO ATUAL</span>
-        <strong>Conquistar seu espaço</strong>
-        <small>Aproxime-se de um prédio e pressione [E] para interagir.</small>
-      </div>
-    </section>
-
+    <!-- Aviso de Interação ao Aproximar-se de Locais -->
     <div id="interact-prompt" class="interact-prompt hidden">
-      Pressione <kbd>E</kbd> para acessar <strong id="interact-target">Local</strong>
+      Pressione <strong>[E]</strong> para interagir com <span id="interact-target">Local</span>
     </div>
 
-    <div id="action-modal" class="modal hidden">
-      <div class="modal-panel">
+    <!-- Controles Rápidos no Rodapé -->
+    <footer class="controls-bar">
+      <span><strong>WASD / Setas:</strong> Andar</span>
+      <span><strong>Shift:</strong> Correr</span>
+      <span><strong>E:</strong> Interagir</span>
+      <span><strong>B:</strong> Construir</span>
+      <span><strong>M:</strong> Móveis</span>
+      <span><strong>Mouse:</strong> Girar Câmera</span>
+    </footer>
+
+    <!-- Modal de Ações e Quizzes -->
+    <div id="action-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
         <div class="modal-header">
-          <span id="modal-tag" class="modal-tag">LOCAL</span>
-          <button id="modal-close" class="btn-close" aria-label="Fechar">✕</button>
+          <div>
+            <span id="modal-tag" class="modal-tag">LOCAL</span>
+            <h2 id="modal-title">Título do Local</h2>
+          </div>
+          <button id="modal-close" class="close-btn" aria-label="Fechar janela">✕</button>
         </div>
-        <h2 id="modal-title">Título</h2>
-        <p id="modal-desc">Descrição</p>
+        <p id="modal-desc" class="modal-desc"></p>
         <div id="modal-body" class="modal-body"></div>
       </div>
     </div>
 
-    <aside class="help">
-      <strong>CONTROLES</strong>
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>Setas</kbd> — Andar • <kbd>Shift</kbd> — Correr</span>
-      <span><kbd>E</kbd> — Interagir com prédios e áreas</span>
-      <span>Mouse (arrastar) — Girar câmera • Scroll — Zoom</span>
-    </aside>
-
-    <div id="welcome" class="welcome">
-      <div class="welcome-panel">
-        <div class="welcome-icon">🌱</div>
+    <!-- Tela Inicial de Boas-Vindas -->
+    <div id="welcome" class="welcome-overlay">
+      <div class="welcome-card">
+        <span class="welcome-badge">SIMULADOR EDUCACIONAL 3D • CIDADANIA & ECONOMIA</span>
         <h1>VIDA NA TERRA</h1>
-        <p>Todos começam iguais: <strong>Ensino Básico concluído</strong>, <strong>R$ 1.000,00</strong> de reserva e nenhuma herança.</p>
-        <input type="text" id="player-name-input" placeholder="Seu nome e turma (ex: Brenda - 8ºB)" maxlength="36">
-        <button id="startButton">ENTRAR NA SOCIEDADE</button>
-        <div class="welcome-links">
-          <a href="professor.html" target="_blank">🎓 Acesso ao Painel do Professor</a>
+        <p>Construa sua história: estude para conquistar seu diploma, trabalhe, administre suas finanças, cuide da sua saúde e conquiste sua casa própria.</p>
+
+        <div class="welcome-form">
+          <label for="player-name-input">Digite seu nome completo ou matrícula:</label>
+          <input id="player-name-input" type="text" placeholder="Ex.: Ana Clara - 9º Ano A" maxlength="40" autocomplete="off">
+          <button id="startButton" type="button">Entrar na Cidade</button>
+        </div>
+
+        <div class="welcome-footer">
+          <a href="professor.html" target="_blank" rel="noopener">🎓 Acesso ao Painel do Professor</a>
         </div>
       </div>
     </div>
 
+    <!-- Notificações Flutuantes -->
     <div id="message" class="message" role="status"></div>
   </main>
 
-  <!-- Carrega diretamente o app.js único da raiz (sem depender da pasta src/) -->
+  <!-- Motor 3D + Firebase Firestore + Lógica do Jogo -->
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
