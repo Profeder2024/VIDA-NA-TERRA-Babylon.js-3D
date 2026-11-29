@@ -18,7 +18,7 @@
   let firebaseReady = false;
 
   try {
-    if (typeof firebase !== "undefined") {
+    if (typeof firebase !== "undefined" && FIREBASE_CONFIG.apiKey) {
       if (!firebase.apps.length) {
         firebase.initializeApp(FIREBASE_CONFIG);
       }
@@ -28,8 +28,6 @@
   } catch (err) {
     console.warn("Firebase rodando em modo offline (localStorage):", err);
   }
-(() => {
-  "use strict";
 
   let started = false;
   const startBtn = document.getElementById("startButton");
@@ -52,7 +50,6 @@
     requiredSchoolDays: 10
   };
 
-  // INVENTÁRIO 1: Materiais de Construção
   const MATERIALS_CATALOG = {
     tijolo: { id: "tijolo", key: "1", name: "Bloco de Tijolo", price: 60, color: "#c2410c", height: 1.0, width: 1.0, depth: 1.0, stackable: true, lifeBonus: 1 },
     telha:  { id: "telha",  key: "2", name: "Bloco de Telha",  price: 75, color: "#7f1d1d", height: 0.65, width: 1.06, depth: 1.06, stackable: true, lifeBonus: 1 },
@@ -63,7 +60,6 @@
     tinta:  { id: "tinta",  key: "7", name: "Pincel / Tinta",  price: 80, color: "#3b82f6", isPaint: true }
   };
 
-  // INVENTÁRIO 2: Móveis e Eletrodomésticos
   const FURNITURE_CATALOG = {
     cama:      { id: "cama",      key: "1", name: "Cama Box Casal",   price: 650,  color: "#6d28d9", width: 1.5, height: 0.55, depth: 2.0, lifeBonus: 4 },
     sofa:      { id: "sofa",      key: "2", name: "Sofá 3 Lugares",   price: 850,  color: "#0284c7", width: 2.0, height: 0.75, depth: 0.9, lifeBonus: 3 },
@@ -109,7 +105,6 @@
     { id: "fazenda", name: "FAZENDA & AGRICULTURA", tag: "AGRICULTURA & MANEJO", x: 0, z: -32, width: 10, depth: 7, height: 5.0, color: "#b91c1c", roofColor: "#fefce8", description: "Trabalhe capinando os canteiros ou colha hortaliças frescas." }
   ];
 
-  // Bebedouro Público da Praça Central
   const FOUNTAIN_DRINKER = {
     id: "bebedouro-praca",
     name: "BEBEDOURO PÚBLICO DA PRAÇA",
@@ -209,6 +204,8 @@
   };
 
   const STORAGE_KEY = "vida_na_terra_students_v4";
+  const FIREBASE_COLLECTION = "vida_na_terra_alunos";
+
   const playerState = {
     name: "Novo Habitante",
     educationLevel: "Estudante (Sem Diploma)",
@@ -243,13 +240,63 @@
     return Math.round((2 * V * P) / (V + P));
   }
 
-  function saveLocal() {
+  let firebaseSyncTimer = null;
+
+  function saveProgress() {
+    const id = playerState.name.toLowerCase().replace(/[^a-z0-9]/g, "_") || "visitante";
+    const payload = {
+      ...playerState,
+      id,
+      balanceIndex: calculateBalanceIndex(),
+      updatedAt: new Date().toISOString()
+    };
+
     try {
-      const id = playerState.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
       const map = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      map[id] = { ...playerState, id, balanceIndex: calculateBalanceIndex(), updatedAt: new Date().toISOString() };
+      map[id] = payload;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
     } catch (_) {}
+
+    if (firebaseReady && db) {
+      clearTimeout(firebaseSyncTimer);
+      firebaseSyncTimer = setTimeout(() => {
+        db.collection(FIREBASE_COLLECTION)
+          .doc(id)
+          .set(payload, { merge: true })
+          .then(() => {
+            const cloudEl = document.getElementById("hud-cloud-status");
+            if (cloudEl) {
+              cloudEl.textContent = "☁️ Firebase: Sincronizado";
+              cloudEl.style.color = "#4ade80";
+            }
+          })
+          .catch(() => {
+            const cloudEl = document.getElementById("hud-cloud-status");
+            if (cloudEl) {
+              cloudEl.textContent = "☁️ Firebase: Offline (Salvo local)";
+              cloudEl.style.color = "#fbbf24";
+            }
+          });
+      }, 1200);
+    }
+  }
+
+  async function loadPlayerProgress(name) {
+    const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_") || "visitante";
+    let localData = null;
+    try {
+      localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")[id] || null;
+    } catch (_) {}
+
+    if (firebaseReady && db) {
+      try {
+        const snap = await db.collection(FIREBASE_COLLECTION).doc(id).get();
+        if (snap.exists) {
+          return snap.data();
+        }
+      } catch (_) {}
+    }
+    return localData;
   }
 
   // Painel superior direito
@@ -269,6 +316,9 @@
     <div id="hud-school-freq" style="color:#93c5fd;">🎓 Escola: 0/10 presenças (Sem Diploma)</div>
     <div id="hud-bank-info" style="color:#6ee7b7;">🏦 Poupança: R$ 0,00</div>
     <div id="hud-meal-reminder" style="color:#fbbf24;">🍽️ Comida & Água: Pendente</div>
+    <div id="hud-cloud-status" style="color:${firebaseReady ? "#4ade80" : "#94a3b8"};font-size:11px;">
+      ${firebaseReady ? "☁️ Firebase: Conectado" : "💾 Modo Local"}
+    </div>
   `;
   document.body.appendChild(statusStrip);
 
@@ -315,7 +365,7 @@
         ? "🍽️ Comida & Água hoje: OK ✅"
         : `🍽️ Comida: ${playerState.ateToday ? "OK" : "Falta"} | 💧 Água: ${playerState.drankToday ? "OK" : "Falta"}${playerState.isWeak ? " ⚠️ FRACO!" : ""}`;
     }
-    saveLocal();
+    saveProgress();
   }
 
   let triggerFaintCallback = null;
@@ -340,23 +390,26 @@
 
   let onGameStartCallback = null;
   if (startBtn) {
-    startBtn.addEventListener("click", () => {
+    startBtn.addEventListener("click", async () => {
       const inp = document.getElementById("player-name-input");
       const name = (inp ? inp.value.trim() : "") || "Visitante";
       if (inp) inp.blur();
-      try {
-        const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")[id];
-        if (saved) Object.assign(playerState, saved);
-        else playerState.name = name;
-      } catch (_) {
+
+      startBtn.disabled = true;
+      startBtn.textContent = "Carregando perfil...";
+
+      const saved = await loadPlayerProgress(name);
+      if (saved) {
+        Object.assign(playerState, saved);
+      } else {
         playerState.name = name;
       }
+
       started = true;
       if (welcomeScreen) welcomeScreen.classList.add("hidden");
       updateHUD();
       if (typeof onGameStartCallback === "function") onGameStartCallback();
-      notify(`Bem-vindo(a), ${playerState.name}! Use o Bebedouro da Praça (água grátis), Restaurante ou Hotel diariamente para não ficar fraco!`);
+      notify(`Bem-vindo(a), ${playerState.name}! Use o Bebedouro da Praça, Restaurante ou Hotel diariamente para manter sua energia!`);
     });
   }
 
@@ -817,7 +870,7 @@
       targetEntry.data.color = playerState.selectedPaintColor;
       targetEntry.mesh.material.diffuseColor = BABYLON.Color3.FromHexString(playerState.selectedPaintColor);
       playerState.inventory.tinta = Math.max(0, count - 1);
-      sfx.paint(); renderHotbar(); saveLocal();
+      sfx.paint(); renderHotbar(); saveProgress();
       return notify("🎨 Bloco pintado com sucesso!");
     }
 
@@ -868,7 +921,7 @@
         placedFurnitureMap.delete(key);
         playerState.placedFurniture = playerState.placedFurniture.filter((f) => !(f.gx === gx && f.gz === gz));
         playerState.furnitureInventory[entry.data.type] = (playerState.furnitureInventory[entry.data.type] || 0) + 1;
-        sfx.build(); renderHotbar(); saveLocal();
+        sfx.build(); renderHotbar(); saveProgress();
         return notify(`♻️ ${FURNITURE_CATALOG[entry.data.type].name} guardado no Inventário 2.`);
       }
       return;
@@ -882,7 +935,7 @@
         placedMeshesMap.delete(key);
         playerState.placedBlocks = playerState.placedBlocks.filter((b) => !(b.gx === gx && b.gy === y && b.gz === gz));
         playerState.inventory[entry.data.type] = (playerState.inventory[entry.data.type] || 0) + 1;
-        sfx.build(); renderHotbar(); saveLocal();
+        sfx.build(); renderHotbar(); saveProgress();
         return notify(`♻️ ${MATERIALS_CATALOG[entry.data.type].name} recolhido.`);
       }
     }
@@ -940,7 +993,6 @@
     arm.parent = p; arm.position.y = -0.36; arm.material = skin;
   });
 
-  // Ferramentas e Objetos Carregados
   const hoeHandle = BABYLON.MeshBuilder.CreateCylinder("hoeHandle", { height: 1.55, diameter: 0.075 }, scene);
   hoeHandle.parent = rightArm; hoeHandle.position.set(0, -0.52, 0.35); hoeHandle.rotation.x = Math.PI / 2.2;
   hoeHandle.material = makeMat("woodTool", "#92400e"); hoeHandle.isVisible = false;
@@ -957,14 +1009,12 @@
   stampTool.parent = rightArm; stampTool.position.set(0, -0.56, 0.12);
   stampTool.material = makeMat("stampMat", "#dc2626"); stampTool.isVisible = false;
 
-  // Caixa de Móvel Carregada nos Braços
   const carriedFurnitureBox = BABYLON.MeshBuilder.CreateBox("carriedFurnBox", { width: 0.65, height: 0.52, depth: 0.55 }, scene);
   carriedFurnitureBox.parent = avatarGroup;
   carriedFurnitureBox.position.set(0, 1.15, 0.48);
   carriedFurnitureBox.material = makeMat("carryBoxMat", "#b45309");
   carriedFurnitureBox.isVisible = false;
 
-  // Cesta Básica Erguida Acima da Cabeça (Assistência Social da Prefeitura)
   const foodBasketGroup = new BABYLON.TransformNode("foodBasketGroup", scene);
   foodBasketGroup.parent = avatarGroup;
   foodBasketGroup.position.set(0, 2.15, 0.05);
@@ -976,12 +1026,10 @@
   basketItem2.parent = foodBasketGroup; basketItem2.position.set(0.15, 0.18, 0); basketItem2.material = makeMat("waterBotMat", "#38bdf8");
   foodBasketGroup.setEnabled(false);
 
-  // Esponja de Lavar Carro
   const washSponge = BABYLON.MeshBuilder.CreateBox("washSponge", { width: 0.24, height: 0.14, depth: 0.32 }, scene);
   washSponge.parent = rightArm; washSponge.position.set(0, -0.54, 0.15);
   washSponge.material = makeMat("spongeMat", "#facc15"); washSponge.isVisible = false;
 
-  // Violão 3D
   const guitarGroup = new BABYLON.TransformNode("guitarGroup", scene);
   guitarGroup.parent = avatarGroup;
   guitarGroup.position.set(0.05, 1.0, 0.32);
@@ -995,7 +1043,6 @@
   function setGuitarVisible(v) { guitarGroup.setEnabled(v); }
   setGuitarVisible(false);
 
-  // Livro / Caderno 3D
   const bookCover = BABYLON.MeshBuilder.CreateBox("bookCover", { width: 0.44, height: 0.04, depth: 0.32 }, scene);
   bookCover.parent = avatarGroup; bookCover.position.set(0, 0.92, 0.42); bookCover.rotation.x = 0.45;
   bookCover.material = makeMat("bookCoverMat", "#2563eb"); bookCover.isVisible = false;
@@ -1046,9 +1093,6 @@
     if (canvas) canvas.focus();
   };
 
-  // =========================================================================
-  // DESMAIO POR FOME / SEDE / EXAUSTÃO -> UNIDADE DE SAÚDE (ATENDIMENTO PAGO)
-  // =========================================================================
   let activeJob = null;
 
   function resetAvatarPose() {
@@ -1093,7 +1137,6 @@
     };
   };
 
-  // Ciclo Dia / Noite + Fraqueza por Falta de Comida e Água
   let simHour = 8.0;
   let lastCheckedHour = 8;
   let mealReminderShownToday = false;
@@ -1224,9 +1267,6 @@
     document.getElementById("modal-desc").textContent = target.description;
     body.innerHTML = "";
 
-    // =====================================================================
-    // BEBEDOURO PÚBLICO DA PRAÇA: Água gratuita a qualquer hora!
-    // =====================================================================
     if (target.isWaterFountain) {
       addActionBtn(body, "Beber Água Potável no Bebedouro da Praça", "Hidratação pública gratuita! Mata a sede do dia e restaura forças", "GRATUITO | Água OK | +6 VIDA", () => {
         startAnimatedActivity({
@@ -1245,9 +1285,6 @@
       return;
     }
 
-    // =====================================================================
-    // PREFEITURA & ASSISTÊNCIA SOCIAL: Aluguel + Cesta Básica (se perdeu tudo)
-    // =====================================================================
     if (target.id === "prefeitura") {
       const totalFunds = playerState.money + playerState.savings;
       const isBroke = totalFunds < 50;
@@ -1289,9 +1326,6 @@
       return;
     }
 
-    // =====================================================================
-    // UNIDADE DE SAÚDE: Check-up Normal Gratuito vs Atendimento Pago
-    // =====================================================================
     if (target.id === "hospital") {
       addActionBtn(body, "Check-up Preventivo Normal (SUS)", "Consulta preventiva gratuita para acompanhar sua saúde", "GRATUITO | +12 VIDA", () => {
         modifyStats({ life: 12 }); sfx.heal(); notify("🩺 Check-up preventivo realizado! +12 VIDA.");
@@ -1308,9 +1342,6 @@
       return;
     }
 
-    // =====================================================================
-    // ESCOLA MUNICIPAL: Carteira Escolar + Frequência (10 aulas) + 2 Quizzes
-    // =====================================================================
     if (target.id === "escola") {
       const freqInfo = document.createElement("div");
       freqInfo.className = "quiz-box";
@@ -1393,7 +1424,6 @@
       return;
     }
 
-    // Loja de Móveis
     if (target.id === "moveis") {
       addActionBtn(body, "Trabalhar Carregando Móveis para Entrega", "O avatar carrega caixas de móveis nos braços até o caminhão", "+R$ 175 | +28 pts | -12 VIDA", () => {
         startAnimatedActivity({
@@ -1418,7 +1448,6 @@
       return;
     }
 
-    // Concessionária
     if (target.id === "carros") {
       addActionBtn(body, "Trabalhar Lavando Carros (Sem Diploma)", "Lava e encera os veículos no pátio da concessionária", "+R$ 150 | +22 pts | -12 VIDA", () => {
         startAnimatedActivity({
@@ -1459,7 +1488,6 @@
       return;
     }
 
-    // Banco
     if (target.id === "banco") {
       const maxLoan = Math.round(GAME_CONFIG.initialMoney * 0.1);
       addActionBtn(body, "Depositar na Poupança (Protege contra Ladrão Noturno)", "Rende +3% de juros a cada amanhecer e fica seguro", "Depositar R$ 200", () => {
@@ -1523,7 +1551,6 @@
       return;
     }
 
-    // Escritório
     if (target.id === "escritorio") {
       addActionBtn(body, "Auxiliar de Arquivo e Carimbo (Sem Diploma)", "Carimba protocolos e organiza pastas físicas", "+R$ 160 | +25 pts | -10 VIDA", () => {
         startAnimatedActivity({
@@ -1552,7 +1579,6 @@
       return;
     }
 
-    // Restaurante & Água
     if (target.id === "restaurante") {
       addActionBtn(body, "Prato Feito Completo + Garrafa de Água Mineral", "Cumpre a alimentação e hidratação do dia e cura a fraqueza!", "-R$ 45 | +22 VIDA | Comida & Água OK", () => {
         if (playerState.money < 45) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 45,00)."); }
@@ -1572,7 +1598,6 @@
       return;
     }
 
-    // Centro Cultural -> Violão
     if (target.id === "cultura") {
       addActionBtn(body, "Tocar Violão no Palco Cultural", "O avatar pega o violão, dedilha acordes musicais e alegra a praça", "Gratuito | +18 VIDA | +15 pts", () => {
         startAnimatedActivity({
@@ -1658,9 +1683,6 @@
       return;
     }
 
-    // =====================================================================
-    // HOTEL & POUSADA: Dormir + Serviço de Quarto (Comida e Água)
-    // =====================================================================
     if (target.id === "hotel") {
       addActionBtn(body, "Café da Manhã & Água Mineral (Serviço de Quarto)", "Refeição completa com suco, frutas e água mineral servida no hotel", "-R$ 55 | +22 VIDA | Comida & Água OK", () => {
         if (playerState.money < 55) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 55,00)."); }
@@ -1681,7 +1703,7 @@
         modal.classList.add("hidden");
       });
       addActionBtn(body, "Dormir na Cama do Hotel (Seguro contra Ladrão Noturno)", "Deita com a cabeça no travesseiro e descansa até amanhecer", "-R$ 60 | +25 VIDA", () => {
-        if (playerState.money < 60) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 60)."); }
+        if (playerState.money < 60) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 60,00)."); }
         modifyStats({ money: -60 });
         startAnimatedActivity({
           type: "sleep", targetPos: { x: -16, z: -26.3 }, faceAngle: Math.PI, duration: 4.0,
