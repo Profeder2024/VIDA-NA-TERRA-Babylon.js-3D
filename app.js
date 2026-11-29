@@ -1,6 +1,36 @@
 (() => {
   "use strict";
 
+  // =========================================================================
+  // CONFIGURAÇÃO DO FIREBASE (Projeto: vida-na-terra-babylon3d)
+  // =========================================================================
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCS2fCO5E-CEM0RTGuykwGPQc5Pe3eP-O0",
+    authDomain: "vida-na-terra-babylon3d.firebaseapp.com",
+    projectId: "vida-na-terra-babylon3d",
+    storageBucket: "vida-na-terra-babylon3d.firebasestorage.app",
+    messagingSenderId: "378879110267",
+    appId: "1:378879110267:web:708b417b89aaa686e306de",
+    measurementId: "G-RMYK0XPQDD"
+  };
+
+  let db = null;
+  let firebaseReady = false;
+
+  try {
+    if (typeof firebase !== "undefined") {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      db = firebase.firestore();
+      firebaseReady = true;
+    }
+  } catch (err) {
+    console.warn("Firebase rodando em modo offline (localStorage):", err);
+  }
+(() => {
+  "use strict";
+
   let started = false;
   const startBtn = document.getElementById("startButton");
   const welcomeScreen = document.getElementById("welcome");
