@@ -68,7 +68,7 @@
     { id: "carros", name: "CONCESSIONÁRIA & AUTO", tag: "EMPREGO & VEÍCULOS", x: -34, z: -34, width: 12, depth: 8, height: 5.2, color: "#dc2626", roofColor: "#450a0a", description: "Trabalhe lavando carros (sem diploma) ou no escritório de vendas (com diploma), ou compre seu carro!" },
     { id: "fabrica", name: "FÁBRICA DE ELETRÔNICOS", tag: "INDÚSTRIA & MONTAGEM", x: -34, z: -18, width: 12, depth: 9, height: 6.0, color: "#475569", roofColor: "#0f172a", description: "Opere a linha de montagem para gerar renda e financiar sua casa própria." },
     { id: "oficina", name: "OFICINA MECÂNICA", tag: "SERVIÇOS AUTOMOTIVOS", x: 16, z: -32, width: 11, depth: 8, height: 4.8, color: "#0284c7", roofColor: "#0f172a", description: "Trabalhe como mecânico(a) trocando pneus e realizando manutenção automotiva." },
-    { id: "hotel", name: "HOTEL & POUSADA", tag: "DESCANSO & HOSPEDAGEM", x: -16, z: -32, width: 10, depth: 8, height: 6.2, color: "#8b5cf6", roofColor: "#1e1b4b", description: "Durma na cama do Hotel à noite para se proteger do ladrão noturno e recuperar VIDA." },
+    { id: "hotel", name: "HOTEL & POUSADA", tag: "HOSPEDAGEM, REFEIÇÃO & DESCANSO", x: -16, z: -32, width: 10, depth: 8, height: 6.2, color: "#8b5cf6", roofColor: "#1e1b4b", description: "Durma na cama do Hotel (seguro contra o ladrão noturno) ou peça café da manhã completo com comida e água!" },
     { id: "banco", name: "BANCO & CAIXA 24H", tag: "POUPANÇA, CRÉDITO & CARREIRA", x: 34, z: 18, width: 11, depth: 8, height: 5.8, color: "#0f766e", roofColor: "#134e4a", description: "Guarde dinheiro na Poupança, peça empréstimo ou trabalhe (cargos com e sem diploma)." },
     { id: "escritorio", name: "ESCRITÓRIO ADMINISTRATIVO", tag: "GESTÃO & CONTABILIDADE", x: -34, z: 18, width: 11, depth: 8, height: 5.6, color: "#334155", roofColor: "#0f172a", description: "Trabalhe digitando e carimbando documentos (salário maior para quem tem Diploma!)." },
     { id: "cultura", name: "CENTRO CULTURAL & MÚSICA", tag: "ARTE, VIOLÃO & TEATRO", x: 0, z: 21, width: 11, depth: 7, height: 5.2, color: "#db2777", roofColor: "#831843", description: "Suba ao palco para tocar violão e celebrar a cultura comunitária." },
@@ -326,7 +326,7 @@
       if (welcomeScreen) welcomeScreen.classList.add("hidden");
       updateHUD();
       if (typeof onGameStartCallback === "function") onGameStartCallback();
-      notify(`Bem-vindo(a), ${playerState.name}! Use o Bebedouro da Praça (água grátis) e o Restaurante diariamente para não ficar fraco!`);
+      notify(`Bem-vindo(a), ${playerState.name}! Use o Bebedouro da Praça (água grátis), Restaurante ou Hotel diariamente para não ficar fraco!`);
     });
   }
 
@@ -443,7 +443,6 @@
     const base = BABYLON.MeshBuilder.CreateBox(b.id, { width: b.width, depth: b.depth, height: b.height }, scene);
     base.position.set(b.x, b.height / 2, b.z);
     base.material = makeMat(`${b.id}-mat`, b.color);
-    // Arena esportiva é plana para caminhar livremente sem ficar preso!
     if (!b.isFlatArena) {
       base.checkCollisions = true;
     }
@@ -545,7 +544,7 @@
   const kneelerRail = BABYLON.MeshBuilder.CreateBox("kneelerRail", { width: 0.35, height: 0.75, depth: 1.3 }, scene);
   kneelerRail.position.set(-29.25, 0.38, 2); kneelerRail.material = makeMat("kneelerRailMat", "#451a03");
 
-  // Cama do Hotel
+  // Cama do Hotel + Mesa de Café da Manhã do Hotel
   const bedFrame = BABYLON.MeshBuilder.CreateBox("hotelBedFrame", { width: 1.5, height: 0.45, depth: 2.3 }, scene);
   bedFrame.position.set(-16, 0.25, -26.3); bedFrame.material = makeMat("bedWood", "#78350f"); bedFrame.checkCollisions = true;
   const mattress = BABYLON.MeshBuilder.CreateBox("hotelMattress", { width: 1.38, height: 0.25, depth: 2.15 }, scene);
@@ -554,6 +553,11 @@
   blanket.position.set(-16, 0.58, -25.9); blanket.material = makeMat("blanketMat", "#7c3aed");
   const pillow = BABYLON.MeshBuilder.CreateBox("hotelPillow", { width: 0.95, height: 0.18, depth: 0.45 }, scene);
   pillow.position.set(-16, 0.73, -27.1); pillow.material = makeMat("pillowMat", "#e2e8f0");
+
+  const hotelBreakfastTable = BABYLON.MeshBuilder.CreateCylinder("hotelBTable", { height: 0.08, diameter: 1.3 }, scene);
+  hotelBreakfastTable.position.set(-13.3, 0.78, -26.3); hotelBreakfastTable.material = makeMat("hTabMat", "#fef3c7");
+  const hotelBreakfastLeg = BABYLON.MeshBuilder.CreateCylinder("hotelBLeg", { height: 0.78, diameter: 0.14 }, scene);
+  hotelBreakfastLeg.position.set(-13.3, 0.39, -26.3); hotelBreakfastLeg.material = makeMat("hLegMat", "#451a03");
 
   // Carro 3D na Oficina Mecânica
   const carGroup = new BABYLON.TransformNode("mechanicCar", scene);
@@ -575,7 +579,7 @@
     if (idx === 0) targetWheel = tire;
   });
 
-  // Arena Esportiva (Traves no fundo em z = -3.2, Bola em z = 3.0)
+  // Arena Esportiva
   const goalPostMat = makeMat("goalMat", "#ffffff");
   const leftPost = BABYLON.MeshBuilder.CreateCylinder("goalLeft", { height: 2.2, diameter: 0.14 }, scene);
   leftPost.position.set(32.2, 1.1, -3.2); leftPost.material = goalPostMat;
@@ -1098,7 +1102,7 @@
       if (curIntHour === 14 && (!playerState.ateToday || !playerState.drankToday) && !mealReminderShownToday) {
         mealReminderShownToday = true;
         sfx.alert();
-        notify("🍽️💧 ALERTA DE SAÚDE: Beba água no Bebedouro da Praça e coma no Restaurante para não ficar fraco!");
+        notify("🍽️💧 ALERTA DE SAÚDE: Beba água no Bebedouro da Praça e coma no Restaurante ou Hotel para não ficar fraco!");
       }
       if (curIntHour === 19 && (!playerState.ateToday || !playerState.drankToday)) {
         playerState.isWeak = true;
@@ -1153,7 +1157,7 @@
   function startAnimatedActivity({ type, targetPos, faceAngle, duration = 4.0, requiresEnergy = false, startMsg, onComplete }) {
     if (requiresEnergy && (playerState.life < 20 || playerState.isWeak)) {
       sfx.alert();
-      return notify("⚠️ Você está FRACO(A) demais para trabalhar! Beba água na praça, coma no Restaurante ou descanse antes.");
+      return notify("⚠️ Você está FRACO(A) demais para trabalhar! Beba água na praça, coma no Restaurante ou Hotel antes.");
     }
     document.getElementById("action-modal").classList.add("hidden");
     player.position.set(targetPos.x, 1.0, targetPos.z);
@@ -1624,7 +1628,28 @@
       return;
     }
 
+    // =====================================================================
+    // HOTEL & POUSADA: Dormir + Serviço de Quarto (Comida e Água)
+    // =====================================================================
     if (target.id === "hotel") {
+      addActionBtn(body, "Café da Manhã & Água Mineral (Serviço de Quarto)", "Refeição completa com suco, frutas e água mineral servida no hotel", "-R$ 55 | +22 VIDA | Comida & Água OK", () => {
+        if (playerState.money < 55) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 55,00)."); }
+        playerState.ateToday = true;
+        playerState.drankToday = true;
+        playerState.isWeak = false;
+        modifyStats({ money: -55, life: 22 });
+        sfx.heal();
+        notify("🥐💧 Café da manhã e água servidos no Hotel! Comida & Água OK (+22 VIDA).");
+        modal.classList.add("hidden");
+      });
+      addActionBtn(body, "Garrafa de Água Mineral do Frigobar", "Mata a sede rapidamente antes ou depois do descanso", "-R$ 12 | +6 VIDA | Água OK", () => {
+        if (playerState.money < 12) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 12,00)."); }
+        playerState.drankToday = true;
+        modifyStats({ money: -12, life: 6 });
+        sfx.drinkWater();
+        notify("💧 Água do frigobar consumida! (+6 VIDA).");
+        modal.classList.add("hidden");
+      });
       addActionBtn(body, "Dormir na Cama do Hotel (Seguro contra Ladrão Noturno)", "Deita com a cabeça no travesseiro e descansa até amanhecer", "-R$ 60 | +25 VIDA", () => {
         if (playerState.money < 60) { sfx.alert(); return notify("⚠️ Saldo insuficiente (R$ 60)."); }
         modifyStats({ money: -60 });
@@ -1800,17 +1825,14 @@
       const p = activeJob.elapsed / activeJob.duration;
 
       if (activeJob.type === "faint_hospital") {
-        // Desmaiado no chão sendo levado ao posto de saúde
         avatarGroup.position.set(0, -0.78, 0);
         avatarGroup.rotation.x = Math.PI / 2;
         if (activeJob.tickTimer >= 1.2) { activeJob.tickTimer = 0; sfx.ambulance(); }
       } else if (activeJob.type === "food_basket") {
-        // Erguendo a Cesta Básica acima da cabeça!
         leftArm.rotation.x = -2.85; rightArm.rotation.x = -2.85;
         leftArm.rotation.z = -0.15; rightArm.rotation.z = 0.15;
         avatarGroup.position.y = -0.95 + Math.abs(Math.sin(walkCycle * 0.4)) * 0.05;
       } else if (activeJob.type === "drink_fountain") {
-        // Inclinado bebendo água no bebedouro da praça
         avatarGroup.rotation.x = 0.35;
         rightArm.rotation.x = -0.95; leftArm.rotation.x = -0.95;
       } else if (activeJob.type === "study_desk") {
@@ -1930,7 +1952,6 @@
       if (move.lengthSquared() > 0) {
         move.normalize();
         const running = Boolean(keys["shift"]) && !weakState;
-        // Se estiver fraco por falta de comida/água, anda devagar se arrastando!
         const speed = weakState ? 2.4 : (running ? 11 : 6);
         const vel = move.scale(speed * delta);
         vel.y = 0;
@@ -1939,7 +1960,6 @@
         player.rotation.y = Math.atan2(move.x, move.z);
 
         if (weakState) {
-          // Animação andando se arrastando e curvado de fraqueza
           walkCycle += delta * 4.5;
           avatarGroup.rotation.x = 0.28;
           avatarGroup.rotation.z = Math.sin(walkCycle) * 0.12;
